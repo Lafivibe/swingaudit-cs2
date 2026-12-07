@@ -38,7 +38,7 @@ deployspec:
 已验证环境：Node.js 24.14、Python 3.11.9。Vite 要求 Node.js 20.19+ 或 22.12+；建议使用 Node.js 24 与 Python 3.11。
 
 ```sh
-git clone https://github.com/xihucuyudaichi/swingaudit-cs2.git
+git clone https://github.com/Lafivibe/swingaudit-cs2.git
 cd swingaudit-cs2
 npm ci
 python -m venv .venv
