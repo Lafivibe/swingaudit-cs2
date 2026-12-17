@@ -33,6 +33,7 @@ if str(BACKEND_DIR) not in sys.path:
 _comp_path = ROOT / 'data/completeness-report.json'
 _comp_orig = _comp_path.read_bytes() if _comp_path.exists() else None
 
+import data_store
 import lab_provider
 import research
 import server
@@ -90,24 +91,41 @@ research.db_path = lambda: _orig_db_path() if os.environ.get('ROUND_RESEARCH_DB'
 
 AGENT_SEMAPHORE = threading.BoundedSemaphore(int(os.environ.get('ROUND_AGENT_CONCURRENCY', '3')))
 
-# Pre-build Gzip cache for heavy read-only JSON responses
-GZIP_CACHE: dict[str, tuple[bytes, bytes]] = {}
-BOOTSTRAP_CACHE: dict[str, tuple[bytes, bytes]] = {}
+# Pre-build Gzip-only cache for heavy read-only JSON responses (never double-store raw + gz)
+GZIP_CACHE: dict[str, bytes] = {}
+BOOTSTRAP_CACHE: dict[str, bytes] = {}
+FAST_BOOTSTRAP_CACHE: dict[str, bytes] = {}
+SEASON_CACHE: dict[str, tuple[bytes, str]] = {}
 BOOTSTRAP_LOCK = threading.Lock()
 
 
-def _encode_pair(obj) -> tuple[bytes, bytes]:
+def _encode_gz(obj) -> bytes:
     raw = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode('utf-8')
-    gz = gzip.compress(raw, compresslevel=6)
-    return raw, gz
+    return gzip.compress(raw, compresslevel=6)
+
+
+def _get_season_gz(year: str) -> tuple[bytes, str]:
+    prebuilt = data_store.get_prebuilt_season_gzip(year)
+    if prebuilt is not None:
+        etag = 'W/"season-' + year + '-' + hashlib.sha256(prebuilt).hexdigest()[:16] + '"'
+        return prebuilt, etag
+    with BOOTSTRAP_LOCK:
+        cached = SEASON_CACHE.get(year)
+        if cached is not None:
+            return cached
+    gz = _encode_gz(server.build_season_payload(year))
+    etag = 'W/"season-' + year + '-' + hashlib.sha256(gz).hexdigest()[:16] + '"'
+    with BOOTSTRAP_LOCK:
+        if len(SEASON_CACHE) >= 2:
+            SEASON_CACHE.clear()
+        SEASON_CACHE[year] = (gz, etag)
+    return gz, etag
 
 
 def warmup_caches():
-    model_obj = json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
+    model_obj = server.get_model_report()
     static_endpoints = {
-        '/api/history': server.DATA,
         '/api/model': model_obj,
-        '/api/roles': server.ROLE_REPORT,
         '/api/rules': {
             'rules': server.RULES_CORPUS,
             'ontology': server.ONTOLOGY,
@@ -117,13 +135,12 @@ def warmup_caches():
         '/api/sources': server.SOURCES,
     }
     for path, payload in static_endpoints.items():
-        GZIP_CACHE[path] = _encode_pair(payload)
-    # Pre-warm default fast & full bootstrap with empty visitor records
-    _get_fast_bootstrap_pair('2026', [])
-    _get_bootstrap_pair([])
+        GZIP_CACHE[path] = _encode_gz(payload)
+    # Pre-warm default fast bootstrap with empty visitor records (keeps only 2026 loaded)
+    _get_fast_bootstrap_gz('2026', [])
 
 
-def _get_bootstrap_pair(records: list) -> tuple[bytes, bytes]:
+def _get_bootstrap_gz(records: list) -> bytes:
     rec_key = hashlib.sha256(
         json.dumps(records, ensure_ascii=False, sort_keys=True).encode('utf-8')
     ).hexdigest()
@@ -131,11 +148,10 @@ def _get_bootstrap_pair(records: list) -> tuple[bytes, bytes]:
         cached = BOOTSTRAP_CACHE.get(rec_key)
         if cached is not None:
             return cached
-    model_obj = json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
     payload = {
-        'data': server.DATA,
-        'report': model_obj,
-        'roles': server.ROLE_REPORT,
+        'data': {'meta': server.DATA.get('meta'), 'seasons': {y: server.DATA['seasons'][y] for y in server.DATA['seasons']}},
+        'report': server.get_model_report(),
+        'roles': {**{k: v for k, v in server.ROLE_REPORT.items() if k != 'seasons'}, 'seasons': {y: server.ROLE_REPORT['seasons'][y] for y in server.ROLE_REPORT['seasons']}},
         'rules': server.RULES_CORPUS,
         'ontology': server.ONTOLOGY,
         'event_weights': server.EVENT_WEIGHTS,
@@ -143,85 +159,32 @@ def _get_bootstrap_pair(records: list) -> tuple[bytes, bytes]:
         'sources': server.SOURCES,
         'records': records,
     }
-    pair = _encode_pair(payload)
+    gz = _encode_gz(payload)
     with BOOTSTRAP_LOCK:
-        if len(BOOTSTRAP_CACHE) >= 16:
+        if len(BOOTSTRAP_CACHE) >= 2:
             BOOTSTRAP_CACHE.clear()
-        BOOTSTRAP_CACHE[rec_key] = pair
-    return pair
+        BOOTSTRAP_CACHE[rec_key] = gz
+    return gz
 
 
-
-FAST_BOOTSTRAP_CACHE: dict[str, tuple[bytes, bytes]] = {}
-
-
-def _build_fast_data(full_years: set[str]) -> dict:
-    seasons = {}
-    for y, sv in server.DATA.get('seasons', {}).items():
-        if y in full_years:
-            seasons[y] = sv
-        else:
-            seasons[y] = {
-                'rows': sv.get('rows', 0),
-                'players': [
-                    {
-                        k: p[k]
-                        for k in (
-                            'id', 'name', 'year', 'maps', 'rating_estimate',
-                            'mvp', 'evp', 'official_rank', 'team', 'country',
-                            'cohort_tier', 'opponents', 'identity_status', 'source_ids'
-                        )
-                        if k in p
-                    }
-                    | {'events': []}
-                    for p in sv.get('players', [])
-                ],
-                'events': [
-                    {'name': e['name'], 'year': e.get('year'), 'tier': e.get('tier'), 'players': []}
-                    for e in sv.get('events', [])
-                ],
-            }
-    return {'meta': server.DATA.get('meta'), 'seasons': seasons}
-
-
-def _build_fast_roles(full_years: set[str]) -> dict:
-    seasons = {}
-    for y, rv in (server.ROLE_REPORT.get('seasons') or {}).items():
-        if y in full_years:
-            seasons[y] = rv
-        else:
-            seasons[y] = {k: v for k, v in rv.items() if k != 'players'} | {'players': []}
-    return {k: v for k, v in server.ROLE_REPORT.items() if k != 'seasons'} | {'seasons': seasons}
-
-
-def _get_fast_bootstrap_pair(target_year: str, records: list) -> tuple[bytes, bytes]:
-    full_years = {'2025', '2026', str(target_year or '2026')}
+def _get_fast_bootstrap_gz(target_year: str, records: list) -> bytes:
+    active_year = str(target_year or '2026')
+    if active_year not in server.DATA.get('seasons', {}):
+        active_year = '2026'
     cache_key = hashlib.sha256(
-        json.dumps({'years': sorted(full_years), 'records': records}, ensure_ascii=False, sort_keys=True).encode('utf-8')
+        json.dumps({'year': active_year, 'records': records}, ensure_ascii=False, sort_keys=True).encode('utf-8')
     ).hexdigest()
     with BOOTSTRAP_LOCK:
         cached = FAST_BOOTSTRAP_CACHE.get(cache_key)
         if cached is not None:
             return cached
-    model_obj = json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
-    payload = {
-        '_partial': True,
-        'data': _build_fast_data(full_years),
-        'report': model_obj,
-        'roles': _build_fast_roles(full_years),
-        'rules': server.RULES_CORPUS,
-        'ontology': server.ONTOLOGY,
-        'event_weights': server.EVENT_WEIGHTS,
-        'coverage': server.AUDIT,
-        'sources': server.SOURCES,
-        'records': records,
-    }
-    pair = _encode_pair(payload)
+    payload = server.build_fast_bootstrap_payload(active_year, records)
+    gz = _encode_gz(payload)
     with BOOTSTRAP_LOCK:
-        if len(FAST_BOOTSTRAP_CACHE) >= 16:
+        if len(FAST_BOOTSTRAP_CACHE) >= 4:
             FAST_BOOTSTRAP_CACHE.clear()
-        FAST_BOOTSTRAP_CACHE[cache_key] = pair
-    return pair
+        FAST_BOOTSTRAP_CACHE[cache_key] = gz
+    return gz
 
 
 def _find_static_root() -> Path:
@@ -294,7 +257,7 @@ class CloudHandler(server.Handler):
         enc = (self.headers.get('Accept-Encoding') or '').lower()
         return 'gzip' in enc
 
-    def _send_bytes(self, status: int, raw: bytes, gz: bytes | None = None, content_type: str = 'application/json; charset=utf-8', cache_control: str = 'no-store', etag: str | None = None):
+    def _send_bytes(self, status: int, raw: bytes | None, gz: bytes | None = None, content_type: str = 'application/json; charset=utf-8', cache_control: str = 'no-store', etag: str | None = None):
         if etag and status == 200:
             inm = (self.headers.get('If-None-Match') or '').strip()
             validators = [value.strip().removeprefix('W/') for value in inm.split(',')]
@@ -309,7 +272,7 @@ class CloudHandler(server.Handler):
                     pass
                 return
         use_gz = gz is not None and self._accepts_gzip()
-        body = gz if use_gz else raw
+        body = gz if use_gz else (raw if raw is not None else gzip.decompress(gz))
         try:
             self.send_response(status)
             self.send_header('Content-Type', content_type)
@@ -326,7 +289,7 @@ class CloudHandler(server.Handler):
             pass
 
     def send(self, status, obj):
-        raw = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode('utf-8')
+        raw = json.dumps(obj, ensure_ascii=False, allow_nan=False, default=server._json_default).encode('utf-8')
         gz = gzip.compress(raw, compresslevel=6) if len(raw) > 4096 else None
         self._send_bytes(status, raw, gz)
 
@@ -336,16 +299,24 @@ class CloudHandler(server.Handler):
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             if path in GZIP_CACHE:
-                raw, gz = GZIP_CACHE[path]
-                return self._send_bytes(200, raw, gz)
+                gz = GZIP_CACHE[path]
+                return self._send_bytes(200, None, gz)
+            if path == '/api/season':
+                qs = urllib.parse.parse_qs(parsed.query)
+                req_year = (qs.get('year', [''])[0] or '').strip()
+                if req_year not in server.DATA.get('seasons', {}):
+                    return self.send(404, {'error': 'Season not found'})
+                gz, etag = _get_season_gz(req_year)
+                return self._send_bytes(200, None, gz, cache_control='public, max-age=3600', etag=etag)
             if path == '/api/bootstrap':
                 records = research.get_records()
-                if (self.headers.get('X-Bootstrap-Mode') or '').lower() == 'fast':
-                    req_year = (self.headers.get('X-Bootstrap-Year') or '2026').strip()
-                    raw, gz = _get_fast_bootstrap_pair(req_year, records)
+                mode = (self.headers.get('X-Bootstrap-Mode') or 'fast').lower()
+                if mode == 'full':
+                    gz = _get_bootstrap_gz(records)
                 else:
-                    raw, gz = _get_bootstrap_pair(records)
-                return self._send_bytes(200, raw, gz)
+                    req_year = (self.headers.get('X-Bootstrap-Year') or '2026').strip()
+                    gz = _get_fast_bootstrap_gz(req_year, records)
+                return self._send_bytes(200, None, gz)
             if path.startswith('/api/'):
                 return super().do_GET()
 

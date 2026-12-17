@@ -1,0 +1,36 @@
+name: round-observatory
+services:
+  app:
+    image: round-observatory:${ROUND_RELEASE:-local}
+    build:
+      context: ../..
+      dockerfile: deploy/ecs/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7860:7860"
+    env_file:
+      - ${ROUND_ENV_FILE:-/etc/round-observatory/app.env}
+    environment:
+      ROUND_VISITOR_DATA_DIR: /var/lib/round/visitors
+      ROUND_AGENT_CONCURRENCY: "1"
+    volumes:
+      - /var/lib/round-observatory:/var/lib/round
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1536m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/api/health', timeout=8).read()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3

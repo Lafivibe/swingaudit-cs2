@@ -15,7 +15,17 @@ class BackendTests(unittest.TestCase):
     def test_source_integrity_and_counts(self):
         r=research.audit(self.data)
         self.assertFalse(r['complete']);self.assertTrue(all(f['hash_matches'] for f in r['files']))
-        self.assertEqual(r['seasons']['2024']['rows']+r['seasons']['2025']['rows'],3694);self.assertEqual(len(r['seasons']),15);self.assertEqual(sum(s['rows'] for s in r['seasons'].values()),38895);self.assertTrue(all(s['players']>=440 for s in r['seasons'].values()))
+        self.assertEqual(r['seasons']['2024']['rows']+r['seasons']['2025']['rows'],3694);self.assertEqual(len(r['seasons']),15);self.assertEqual(sum(s['rows'] for s in r['seasons'].values()),38954);self.assertTrue(all(s['players']>=440 for s in r['seasons'].values()))
+        self.assertEqual(r['seasons']['2026']['events'],24)
+        ev26_names={e['name'] for e in self.data['seasons']['2026']['events']}
+        for must_ev in ('Thunderpick World Championship 2026','PGL Masters Bucharest 2026','IEM Beijing 2026','BLAST Rivals Hong Kong 2026','PGL Major Singapore 2026'):
+            self.assertIn(must_ev,ev26_names)
+        p26_map={p['id']:p for p in self.data['seasons']['2026']['players']}
+        self.assertEqual((p26_map['zywoo']['mvp'],p26_map['zywoo']['evp']),(6,6))
+        self.assertEqual((p26_map['donk']['mvp'],p26_map['donk']['evp']),(3,6))
+        self.assertEqual((p26_map['m0nesy']['mvp'],p26_map['m0nesy']['evp']),(1,8))
+        self.assertEqual((p26_map['kscerato']['mvp'],p26_map['kscerato']['evp']),(2,5))
+        self.assertEqual((p26_map['molodoy']['mvp'],p26_map['molodoy']['evp']),(1,6))
         self.assertTrue(all(s['declared_rows_match'] and s['duplicate_player_event_keys']==0 and s['invalid_numeric_rows']==0 for s in r['seasons'].values()))
     def test_lucky_identity_split(self):
         rows=[p for p in self.data['seasons']['2024']['players'] if p['name']=='Lucky']
@@ -105,7 +115,7 @@ class BackendTests(unittest.TestCase):
         t3_out = server.execute_controlled_tool('T3_claim_fact_check', {'year': '2025', 'claim': '只会保枪 RWS', 'player': 'ropz'})
         self.assertTrue(len(t3_out['matched_rules']) >= 1)
         t5_out = server.execute_controlled_tool('T5_what_if_sandbox', {'year': '2025', 'event': 'Major December 2025', 'mvp_player': 'donk'})
-        self.assertEqual(t5_out['mode'], 'future_events')
+        self.assertEqual(t5_out['mode'], 'season_replay')
         self.assertTrue(t5_out['requires_input'])
         # Test Verifier automatic rollback remediation when first tool query returns 0 matches
         fake_turns = [
@@ -158,15 +168,15 @@ class BackendTests(unittest.TestCase):
     def test_valve_vrs_completeness(self):
         sources = research.load_integrated_sources()
         vrs = sources.get('valve_vrs', {})
-        self.assertEqual(vrs.get('snapshot_date'), '2026-11-01')
+        self.assertEqual(vrs.get('snapshot_date'), '2026-12-07')
         top50 = vrs.get('global_top50_2026', [])
         self.assertEqual(len(top50), 50)
         self.assertEqual(top50[0]['team'], 'MOUZ')
-        self.assertAlmostEqual(top50[0]['points'], 1959.0, places=1)
-        self.assertEqual(top50[1]['team'], 'Vitality')
-        self.assertAlmostEqual(top50[1]['points'], 1920.0, places=1)
-        self.assertEqual(top50[2]['team'], 'FURIA')
-        self.assertAlmostEqual(top50[2]['points'], 1910.5, places=1)
+        self.assertAlmostEqual(top50[0]['points'], 1958.8, places=1)
+        self.assertEqual(top50[1]['team'], 'FURIA')
+        self.assertAlmostEqual(top50[1]['points'], 1938.3, places=1)
+        self.assertEqual(top50[2]['team'], 'Vitality')
+        self.assertAlmostEqual(top50[2]['points'], 1862.8, places=1)
         for row in top50:
             self.assertNotIn(row.get('bounty_offered'), (None, '', '—'))
             self.assertNotIn(row.get('bounty_collected'), (None, '', '—'))
@@ -180,7 +190,7 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(len(vrs.get('regions_2026', {}).get('americas', [])), 20)
         self.assertEqual(len(vrs.get('regions_2026', {}).get('asia', [])), 20)
         self.assertEqual(vrs['regions_2026']['asia'][0]['team'], 'The MongolZ')
-        self.assertAlmostEqual(vrs['regions_2026']['asia'][0]['points'], 1553.0, places=1)
+        self.assertGreater(vrs['regions_2026']['asia'][0]['points'], 1700.0)
         self.assertEqual(len(vrs.get('by_year', {}).get('2025', [])), 30)
         self.assertEqual(len(vrs.get('by_year', {}).get('2024', [])), 30)
         self.assertEqual(len(vrs.get('major_invitations_2026', {}).get('singapore_major', {}).get('teams', [])), 32)

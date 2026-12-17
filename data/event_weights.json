@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updated_at": "2026-10-30",
+  "updated_at": "2026-12-17",
   "description": "L1 分站赛事分级设定权重、单站荣誉计分参数与 HLTV 官方个案核对映射表（建模设定权重，非 HLTV 官方内部公式）",
   "tier_weights": {
     "Major": 1.0,
@@ -102,6 +102,11 @@
     "CS Asia Championships 2026": 0.3,
     "BLAST Bounty 2026 Season 2 Finals": 0.25,
     "PGL Bucharest 2026": 0.2,
-    "XPL Guangzhou 2026": 0.15
+    "XPL Guangzhou 2026": 0.15,
+    "Thunderpick World Championship 2026": 0.4,
+    "PGL Masters Bucharest 2026": 0.7,
+    "IEM Beijing 2026": 0.725,
+    "BLAST Rivals Hong Kong 2026": 0.625,
+    "PGL Major Singapore 2026": 1.0
   }
 }

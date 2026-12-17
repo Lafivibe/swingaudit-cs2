@@ -12,14 +12,8 @@
     "test:agent": "python tests/connected_agent_browser.py"
   },
   "dependencies": {
-    "@fontsource-variable/inter-tight": "^5.3.0",
-    "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
-    "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/ibm-plex-sans": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/noto-serif-sc": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

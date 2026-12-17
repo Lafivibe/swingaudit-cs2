@@ -1,139 +1,672 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './scenarios.css';
 
+const TIER_FILTERS = ['全部', 'Major', '超级精英赛', '精英赛', '大型赛事'];
+const PLACES = ['未设定', '冠军', '亚军', '四强', '八强', '小组淘汰'];
+const SUPPORTED_YEARS = ['2026', '2025', '2024'];
+
+function seedPlayersFromMeta(meta) {
+  if (!meta) return [];
+  const source = meta.actual_players?.length
+    ? meta.actual_players.slice(0, 6)
+    : (meta.eligible_players || []).slice(0, 5);
+  return source.map(p => ({
+    player_id: p.player_id,
+    rating: p.rating != null ? Number(p.rating).toFixed(2) : Number(p.actual_rating ?? p.baseline_rating ?? 1.05).toFixed(2),
+    maps: String(p.maps ?? p.actual_maps ?? 12),
+    team: p.team || '',
+    team_place: p.team_place || p.actual_team_place || '未设定',
+    evp: (p.award || p.actual_award) === 'EVP',
+  }));
+}
+
+function seedEventFromMeta(meta) {
+  const players = seedPlayersFromMeta(meta);
+  const actualMvp = meta?.actual_mvp_id && players.some(p => p.player_id === meta.actual_mvp_id)
+    ? meta.actual_mvp_id
+    : '';
+  return {
+    event_id: meta.id,
+    mvp_player: actualMvp,
+    players,
+  };
+}
+
 export default function FutureScenarios({ context, ui }) {
-  const { year, setYear, season, restored } = context;
+  const { year, setYear, restored } = context;
   const { Heading, Note, Table, Save, api, exportFile, f } = ui;
-  const saved = restored?.mode === 'future_events' ? restored : null;
+  const replayYear = SUPPORTED_YEARS.includes(year) ? year : '2026';
+  const saved = restored?.mode === 'season_replay' && restored?.year === replayYear ? restored : null;
+
   const [catalog, setCatalog] = useState(null);
-  const [events, setEvents] = useState(saved?.events || []);
+  const [events, setEvents] = useState([]);
   const [active, setActive] = useState(0);
+  const [tierFilter, setTierFilter] = useState('全部');
+  const [searchText, setSearchText] = useState('');
+  const [onlyChanged, setOnlyChanged] = useState(false);
+  const [addPlayerId, setAddPlayerId] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const req = useRef(null);
-  const asOf = catalog?.as_of || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
-  const players = (season?.players || []).map(p => {
-    const rows = p.events.filter(r => r.period_end && r.period_end < asOf && typeof r.rating === 'number' && r.maps > 0);
-    const maps = rows.reduce((n, r) => n + r.maps, 0);
-    const team = p.team?.trim() || [...rows].sort((a, b) => b.period_end.localeCompare(a.period_end)).find(r => r.team?.trim())?.team?.trim() || '';
-    return { ...p, team, maps, rating_estimate: maps ? rows.reduce((n, r) => n + r.rating * r.maps, 0) / maps : null };
-  }).filter(p => p.maps > 0);
-  const playerById = Object.fromEntries(players.map(p => [p.id, p]));
-  const options = (catalog?.events || []).filter(e => e.start_date.startsWith(year));
-  const futureYear = catalog?.as_of.slice(0, 4);
-  const eligible = futureYear === year && players.length > 0;
-  const current = events[active];
-  const metadata = current?.event_id === 'custom' ? current : options.find(e => e.id === current?.event_id);
-  const delta = n => n > 0 ? `+${f(n, 3)}` : f(n, 3);
+
+  useEffect(() => {
+    const c = new AbortController();
+    setCatalog(null);
+    setResult(null);
+    setError('');
+    api(`season-events?year=${encodeURIComponent(replayYear)}`, undefined, c.signal)
+      .then(data => {
+        setCatalog(data);
+        const byId = Object.fromEntries((data.events || []).map(e => [e.id, e]));
+        if (saved?.events?.length) {
+          const validSaved = saved.events.filter(e => byId[e.event_id]);
+          if (validSaved.length) {
+            setEvents(validSaved);
+            setActive(0);
+            if (saved.result) setResult(saved.result);
+            return;
+          }
+        }
+        const defaultEv =
+          byId['pgl-major-singapore-2026']
+          || byId['iem-cologne-major-2026']
+          || data.events?.[data.events.length - 1];
+        setEvents(defaultEv ? [seedEventFromMeta(defaultEv)] : []);
+        setActive(0);
+      })
+      .catch(e => {
+        if (e.name !== 'AbortError') setError(e.message || '读取赛事目录失败');
+      });
+    return () => { c.abort(); req.current?.abort(); };
+  }, [replayYear]);
+
+  const eventMap = useMemo(
+    () => Object.fromEntries((catalog?.events || []).map(e => [e.id, e])),
+    [catalog]
+  );
+
+  const filteredCatalogEvents = useMemo(() => {
+    const list = catalog?.events || [];
+    const q = searchText.trim().toLowerCase();
+    return list.filter(e => {
+      if (tierFilter !== '全部' && e.tier !== tierFilter) return false;
+      if (!q) return true;
+      return `${e.name} ${e.name_zh} ${e.actual_winner} ${e.actual_mvp_name}`.toLowerCase().includes(q);
+    });
+  }, [catalog, tierFilter, searchText]);
+
+  const current = events[active] || null;
+  const currentMeta = current ? eventMap[current.event_id] : null;
+  const eligibleMap = useMemo(
+    () => Object.fromEntries((currentMeta?.eligible_players || []).map(p => [p.player_id, p])),
+    [currentMeta]
+  );
+  const addablePlayers = useMemo(() => {
+    if (!current || !currentMeta) return [];
+    const selectedSet = new Set(current.players.map(p => p.player_id));
+    return (currentMeta.eligible_players || []).filter(p => !selectedSet.has(p.player_id));
+  }, [current, currentMeta]);
+
+  useEffect(() => {
+    if (!addablePlayers.some(p => p.player_id === addPlayerId)) {
+      setAddPlayerId(addablePlayers[0]?.player_id || '');
+    }
+  }, [addablePlayers, addPlayerId]);
+
   useEffect(() => {
     context.setUiContext?.(prev => ({
       ...prev,
-      scenarioEvent: metadata?.name || current?.name || current?.event_id || '',
-      scenarioMvp: playerById[current?.mvp_player]?.name || current?.mvp_player || '',
-      scenarioPlayers: (current?.players || []).slice(0, 4).map(p => `${playerById[p.player_id]?.name || p.player_id}(Rating ${p.rating}, ${p.maps}图)`).join('、')
+      scenarioEvent: currentMeta?.name || '',
+      scenarioMvp: eligibleMap[current?.mvp_player]?.name || current?.mvp_player || '',
+      scenarioPlayers: (current?.players || [])
+        .slice(0, 4)
+        .map(p => `${eligibleMap[p.player_id]?.name || p.player_id}(Rating ${p.rating}, ${p.maps}图)`)
+        .join('、'),
     }));
-  }, [year, active, events, catalog]);
+  }, [replayYear, active, events, catalog]);
 
-  function seedPlayer(p) {
-    return { player_id: p.id, rating: Number(p.rating_estimate ?? 1).toFixed(2), maps: '10', team: p.team, team_place: '未设定', evp: false };
+  function resetResult() {
+    req.current?.abort();
+    req.current = null;
+    setResult(null);
+    setError('');
+    setBusy(false);
   }
-  function seedEvent(id = options[0]?.id || 'custom') {
-    return { event_id: id, name: '', start_date: '', end_date: '', tier: '大型赛事', mvp_player: '', players: players.slice(0, 3).map(seedPlayer) };
-  }
-  useEffect(() => {
-    const c = new AbortController();
-    api('upcoming-events', undefined, c.signal).then(data => {
-      setCatalog(data);
-      setEvents(bindTeams(saved?.events || [seedEvent(data.events.find(e => e.start_date.startsWith(year))?.id || 'custom')]));
-    }).catch(e => { if (e.name !== 'AbortError') setError(e.message); });
-    return () => { c.abort(); req.current?.abort(); };
-  }, []);
 
-  function reset() { req.current?.abort(); req.current = null; setResult(null); setError(''); setBusy(false); }
-  function bindTeams(items) {
-    return items.map(event => {
-      const rows = event.players.map(p => ({ ...p, team: playerById[p.player_id]?.team || '' }));
-      const placements = new Map();
-      for (const p of rows) {
-        const key = p.team.toLowerCase();
-        if (key && p.team_place !== '未设定' && !placements.has(key)) placements.set(key, p.team_place);
-      }
-      return { ...event, players: rows.map(p => ({ ...p, team_place: placements.get(p.team.toLowerCase()) || '未设定' })) };
-    });
+  function updateEvents(next, nextActive = active) {
+    resetResult();
+    setEvents(next);
+    setActive(Math.max(0, Math.min(nextActive, next.length - 1)));
   }
-  function update(next) { reset(); setEvents(bindTeams(next)); }
-  function patchEvent(patch) { update(events.map((e, i) => i === active ? { ...e, ...patch } : e)); }
+
+  function toggleEventInQueue(meta) {
+    const idx = events.findIndex(e => e.event_id === meta.id);
+    if (idx >= 0) {
+      setActive(idx);
+      return;
+    }
+    if (events.length >= 12) return;
+    updateEvents([...events, seedEventFromMeta(meta)], events.length);
+  }
+
+  function removeEventAt(idx) {
+    if (events.length <= 1) return;
+    const next = events.filter((_, i) => i !== idx);
+    updateEvents(next, Math.max(0, Math.min(active, next.length - 1)));
+  }
+
+  function restoreCurrentReal() {
+    if (!currentMeta) return;
+    const next = events.map((e, i) => (i === active ? seedEventFromMeta(currentMeta) : e));
+    updateEvents(next, active);
+  }
+
+  function patchCurrentEvent(patch) {
+    const next = events.map((e, i) => (i === active ? { ...e, ...patch } : e));
+    updateEvents(next, active);
+  }
+
   function patchPlayer(index, patch) {
-    const team = current.players[index].team.toLowerCase();
-    patchEvent({ players: current.players.map((p, i) => i === index || (patch.team_place !== undefined && team && p.team.toLowerCase() === team) ? { ...p, ...patch } : p) });
+    if (!current) return;
+    const targetTeam = (current.players[index]?.team || '').toLowerCase();
+    const nextPlayers = current.players.map((p, i) => {
+      if (i === index) return { ...p, ...patch };
+      if (patch.team_place !== undefined && targetTeam && (p.team || '').toLowerCase() === targetTeam) {
+        return { ...p, team_place: patch.team_place };
+      }
+      return p;
+    });
+    patchCurrentEvent({ players: nextPlayers });
   }
-  async function run(e) {
-    e.preventDefault(); reset();
-    const c = new AbortController(); req.current = c; setBusy(true);
+
+  function addEligiblePlayer() {
+    if (!addPlayerId || !current || !eligibleMap[addPlayerId]) return;
+    if (current.players.some(p => p.player_id === addPlayerId)) return;
+    const ep = eligibleMap[addPlayerId];
+    const row = {
+      player_id: ep.player_id,
+      rating: Number(ep.actual_rating ?? ep.baseline_rating ?? 1.05).toFixed(2),
+      maps: String(ep.actual_maps ?? 12),
+      team: ep.team || '',
+      team_place: ep.actual_team_place || '未设定',
+      evp: ep.actual_award === 'EVP',
+    };
+    patchCurrentEvent({ players: [...current.players, row] });
+  }
+
+  async function runSimulation(overrideEvents = null) {
+    const targetEvents = overrideEvents || events;
+    if (!targetEvents.length) return;
+    resetResult();
+    const c = new AbortController();
+    req.current = c;
+    setBusy(true);
     try {
-      const payload = { mode: 'future_events', year, events: events.map(e => ({ ...e, players: e.players.map(p => ({ ...p, rating: p.rating === '' ? null : Number(p.rating), maps: p.maps === '' ? null : Number(p.maps) })) })) };
+      const payload = {
+        mode: 'season_replay',
+        year: replayYear,
+        events: targetEvents.map(ev => ({
+          event_id: ev.event_id,
+          mvp_player: ev.mvp_player || '',
+          players: ev.players.map(p => ({
+            player_id: p.player_id,
+            rating: p.rating === '' ? null : Number(p.rating),
+            maps: p.maps === '' ? null : Number(p.maps),
+            team: p.team || '',
+            team_place: p.team_place || '未设定',
+            evp: Boolean(p.evp),
+          })),
+        })),
+      };
       const response = await api('scenarios', payload, c.signal);
       if (req.current === c) setResult(response);
-    } catch (err) { if (err.name !== 'AbortError' && req.current === c) setError(err.message); }
-    finally { if (req.current === c) setBusy(false); }
+    } catch (err) {
+      if (err.name !== 'AbortError' && req.current === c) setError(err.message || '推演失败');
+    } finally {
+      if (req.current === c) setBusy(false);
+    }
   }
 
-  return <>
-    <Heading title="If 线推演：下一站，会改变什么？" subtitle="为尚未开赛的赛事设定选手发挥与 MVP 归属，比较不同未来下的年度表现和排名。" />
-    <div className="scope-bar future-scope">
-      <label>研究年份 <select aria-label="研究年份" value={year} onChange={e => setYear(e.target.value)}>{Array.from({ length: 15 }, (_, i) => String(2026 - i)).map(y => <option key={y}>{y}</option>)}</select></label>
-      <span>未来赛事沙盘 · {catalog ? `以 ${catalog.as_of} 为起点` : '正在读取赛程…'}</span>
-    </div>
-    {error && <p role="alert" className="error">{error}</p>}
-    {!catalog ? <section className="paper"><p>正在读取未来赛程…</p>{error && <button className="btn" onClick={() => location.reload()}>重新加载</button>}</section> : !eligible ?
-      <section className="paper"><h2>这一年的比赛已结束</h2><p>If 线从当前日期向未来推演。切回 {futureYear}，再设定下一站的表现。</p><button className="btn primary" onClick={() => setYear(futureYear)}>前往 {futureYear} 未来赛程</button></section> :
-      <section className="paper future-paper">
-        {restored?.type === 'scenario' && !saved && <Note>这份收藏使用旧版历史改写规则。已保留原收藏，请在下方重新建立未来赛事假设。</Note>}
-        <div className="future-intro"><div><span className="future-kicker">FUTURE SCENARIOS / 01</span><h2>已发生的留在原处，接下来的由你设想。</h2></div><p>历史成绩固定 → 加入未来表现 → 对比年度变化</p></div>
-        <div className="future-stations" aria-label="推演赛事列表">
-          {events.map((e, i) => <button type="button" className={'future-station ' + (i === active ? 'selected' : '')} aria-pressed={i === active} key={i} onClick={() => setActive(i)}><span>0{i + 1}</span>{e.event_id === 'custom' ? e.name || '自定义未来赛事' : options.find(x => x.id === e.event_id)?.name || '赛程已过期'}<small>{e.players.length} 位假设参赛 · MVP {playerById[e.mvp_player]?.name || '未设定'}</small></button>)}
-          <button type="button" className="btn" disabled={events.length >= 8} onClick={() => { const id = options.find(o => !events.some(e => e.event_id === o.id))?.id || 'custom'; update([...events, seedEvent(id)]); setActive(events.length); }}>＋ 添加一站</button>
-        </div>
-        {current && <form onSubmit={run}>
-          <div className="future-event-head"><h3>01 / 选择未开赛赛事</h3>{events.length > 1 && <button className="text-link" type="button" onClick={() => { update(events.filter((_, i) => i !== active)); setActive(Math.max(0, active - 1)); }}>移除本站</button>}</div>
-          <div className="future-event-fields">
-            <label className="field">未来赛事<select aria-label="未来赛事" value={current.event_id} onChange={e => patchEvent({ event_id: e.target.value })}>
-              {!options.some(e => e.id === current.event_id) && current.event_id !== 'custom' && <option value={current.event_id}>该赛事已开赛或不再收录，请重新选择</option>}
-              {options.map(e => <option key={e.id} value={e.id} disabled={events.some((x, i) => i !== active && x.event_id === e.id)}>{e.name}</option>)}<option value="custom">自定义未来赛事（假设赛程）</option>
-            </select></label>
-            {current.event_id !== 'custom' && <div className="future-date"><b>{metadata?.start_date} — {metadata?.end_date}</b><span>{metadata?.tier} · 尚未开赛</span>{metadata?.source_url && <a href={metadata.source_url} target="_blank" rel="noreferrer">主办方赛程 ↗</a>}</div>}
+  function applyPreset(preset) {
+    const seeded = preset.events.map(ev => ({
+      event_id: ev.event_id,
+      mvp_player: ev.mvp_player || '',
+      players: ev.players.map(p => ({
+        player_id: p.player_id,
+        rating: Number(p.rating).toFixed(2),
+        maps: String(p.maps),
+        team: p.team || '',
+        team_place: p.team_place || '未设定',
+        evp: Boolean(p.evp),
+      })),
+    }));
+    setEvents(seeded);
+    setActive(0);
+    runSimulation(seeded);
+  }
+
+  const delta = n => (n > 0 ? `+${f(n, 3)}` : f(n, 3));
+  const displayedRows = useMemo(() => {
+    if (!result?.rows) return [];
+    return onlyChanged
+      ? result.rows.filter(r => r.change !== 0 || r.score_delta !== 0 || r.touched)
+      : result.rows;
+  }, [result, onlyChanged]);
+
+  return (
+    <>
+      <Heading
+        title={`If 线推演：重演 ${replayYear} 任意赛事，改写年度结局`}
+        subtitle={
+          replayYear === '2026'
+            ? '2026 全年 24 站核心赛事已于 12 月 13 日（PGL Major Singapore）全部收官。选择任意 1–12 站已打赛事改写冠军、MVP 与选手发挥，实时对比真实 2026 终榜与 If 线终榜。'
+            : `选择 ${replayYear} 赛季任意已完赛赛事进行反事实复盘改写，观察不同赛果下的年度排名变动。`
+        }
+      />
+
+      <div className="scope-bar future-scope">
+        <label>
+          复盘赛季
+          <select
+            aria-label="研究年份"
+            value={replayYear}
+            onChange={e => setYear(e.target.value)}
+          >
+            {SUPPORTED_YEARS.map(y => (
+              <option key={y} value={y}>{y} 赛季</option>
+            ))}
+          </select>
+        </label>
+        <span>
+          {catalog
+            ? `已收录 ${catalog.total_events} 站完赛记录 · 截至 ${catalog.as_of}`
+            : '正在加载全年赛事目录…'}
+        </span>
+      </div>
+
+      {error && <p role="alert" className="error">{error}</p>}
+
+      {!catalog ? (
+        <section className="paper">
+          <p>正在加载 {replayYear} 全年赛事与真实基线…</p>
+          {error && <button className="btn" onClick={() => location.reload()}>重新加载</button>}
+        </section>
+      ) : (
+        <section className="paper future-paper">
+          {restored?.type === 'scenario' && restored?.mode !== 'season_replay' && (
+            <Note>这份历史收藏来自旧版“未来赛程”模式。2026 赛季现已全部完赛，请在下方选择任意 2026 赛事重新运行复盘推演。</Note>
+          )}
+
+          {catalog.presets?.length > 0 && (
+            <div className="replay-presets">
+              <div className="future-event-head" style={{ marginTop: 0 }}>
+                <h3>一键热门 2026 If 线预设</h3>
+                <span className="future-caption" style={{ margin: 0 }}>点击即可载入对应改写并立即计算终榜变化</span>
+              </div>
+              <div className="replay-preset-grid">
+                {catalog.presets.map(preset => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="replay-preset-card"
+                    disabled={busy}
+                    onClick={() => applyPreset(preset)}
+                  >
+                    <strong>{preset.title}</strong>
+                    <small>{preset.summary}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="replay-picker">
+            <div className="future-event-head">
+              <h3>01 / 选择要改写的 {replayYear} 已完赛赛事（已选 {events.length} / 12 站）</h3>
+              <input
+                type="search"
+                className="replay-search"
+                aria-label="筛选赛事"
+                placeholder="搜索赛事名、冠军队或 MVP…"
+                value={searchText}
+                onChange={e => setSearchText(e.target.value)}
+              />
+            </div>
+
+            <div className="replay-tier-pills" role="group" aria-label="按赛事级别筛选">
+              {TIER_FILTERS.map(t => (
+                <button
+                  key={t}
+                  type="button"
+                  className={'replay-pill ' + (tierFilter === t ? 'active' : '')}
+                  onClick={() => setTierFilter(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+
+            <div className="replay-event-grid" aria-label="全年已完赛赛事列表">
+              {filteredCatalogEvents.map(ev => {
+                const queuedIdx = events.findIndex(x => x.event_id === ev.id);
+                const isSelected = queuedIdx === active;
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    className={'replay-event-card ' + (queuedIdx >= 0 ? 'queued ' : '') + (isSelected ? 'active' : '')}
+                    onClick={() => toggleEventInQueue(ev)}
+                  >
+                    <div className="replay-event-top">
+                      <span className="replay-tier-tag">{ev.tier} · {ev.weight_label}</span>
+                      <span className="replay-date">{ev.period_start?.slice(5)}</span>
+                    </div>
+                    <b>{ev.name_zh || ev.name}</b>
+                    <small className="replay-event-en">{ev.name}</small>
+                    <div className="replay-event-meta">
+                      <span>冠军 {ev.actual_winner || '—'}</span>
+                      <span>MVP {ev.actual_mvp_name || '—'}</span>
+                    </div>
+                    <span className="replay-event-state">
+                      {isSelected ? '正在编辑' : queuedIdx >= 0 ? `队列 #${queuedIdx + 1}` : '＋ 加入改写'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          {current.event_id === 'custom' && <div className="future-custom">
-            <label className="field">赛事名称<input aria-label="赛事名称" required maxLength={100} value={current.name} onChange={e => patchEvent({ name: e.target.value })} placeholder="为假设中的未来赛事命名" /></label>
-            <label className="field">开赛日期<input aria-label="开赛日期" type="date" required min={catalog.as_of} max={`${year}-12-31`} value={current.start_date} onChange={e => patchEvent({ start_date: e.target.value })} /></label>
-            <label className="field">结束日期<input aria-label="结束日期" type="date" required min={current.start_date || catalog.as_of} max={`${year}-12-31`} value={current.end_date} onChange={e => patchEvent({ end_date: e.target.value })} /></label>
-            <label className="field">赛事级别<select aria-label="赛事级别" value={current.tier} onChange={e => patchEvent({ tier: e.target.value })}>{catalog.tiers.map(t => <option key={t}>{t}</option>)}</select></label>
-          </div>}
-          {metadata?.schedule_note && <p className="future-caption">{metadata.schedule_note}</p>}
-          <div className="future-event-head"><h3>02 / 设定各位选手的发挥</h3><button type="button" className="btn" disabled={current.players.length >= players.length} onClick={() => { const p = players.find(p => !current.players.some(x => x.player_id === p.id)); if (p) patchEvent({ players: [...current.players, seedPlayer(p)] }); }}>＋ 添加选手</button></div>
-          <p className="future-caption">以下为假设参赛名单，并非官方报名表。初始 Rating 沿用收录赛事均值，10 图为可修改的起始假设；未添加的选手保持现有成绩。队伍按已收录资料自动匹配，同队成绩联动。</p>
-          <div className="future-player-scroll"><table className="future-player-table"><thead><tr><th>假设参赛选手</th><th>赛事 Rating</th><th>参赛图数</th><th>所属队伍 / 假设成绩</th><th>EVP</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>
-            {current.players.map((p, i) => <tr key={p.player_id}>
-              <td><select aria-label={`选手 ${i + 1}`} value={p.player_id} onChange={e => { const id = e.target.value; patchEvent({ mvp_player: current.mvp_player === p.player_id ? '' : current.mvp_player, players: current.players.map((x, j) => j === i ? seedPlayer(playerById[id]) : x) }); }}>{players.map(x => <option key={x.id} value={x.id} disabled={current.players.some((r, j) => j !== i && r.player_id === x.id)}>{x.name}</option>)}</select><small>收录赛事均值 {f(playerById[p.player_id]?.rating_estimate)}</small></td>
-              <td><input aria-label={`Rating ${i + 1}`} required type="number" min="0" max="3" step="0.01" value={p.rating} onChange={e => patchPlayer(i, { rating: e.target.value })} /></td>
-              <td><input aria-label={`图数 ${i + 1}`} required type="number" min="1" max="50" step="1" value={p.maps} onChange={e => patchPlayer(i, { maps: e.target.value })} /></td>
-              <td><div className="future-team"><span className="future-team-name" aria-label={`队伍 ${i + 1}`} title="按已收录的选手资料匹配">{p.team || '暂未收录队伍'}</span><select aria-label={`队伍成绩 ${i + 1}`} disabled={!p.team} value={p.team_place} onChange={e => patchPlayer(i, { team_place: e.target.value })}>{['未设定', '冠军', '亚军', '四强', '八强', '小组淘汰'].map(x => <option key={x}>{x}</option>)}</select></div></td>
-              <td><input aria-label={`EVP ${i + 1}`} type="checkbox" disabled={current.mvp_player === p.player_id} checked={current.mvp_player !== p.player_id && p.evp} onChange={e => patchPlayer(i, { evp: e.target.checked })} /></td>
-              <td><button className="text-link" type="button" aria-label={`移除 ${playerById[p.player_id]?.name}`} disabled={current.players.length <= 1} onClick={() => patchEvent({ players: current.players.filter((_, j) => j !== i), mvp_player: current.mvp_player === p.player_id ? '' : current.mvp_player })}>移除</button></td>
-            </tr>)}
-          </tbody></table></div>
-          <div className="future-mvp"><div><h3>03 / 设定本站 MVP</h3><p>每站最多一位；MVP 不自动意味着所在队伍夺冠。</p></div><label className="field">假设 MVP 得主<select aria-label="假设 MVP 得主" value={current.mvp_player} onChange={e => patchEvent({ mvp_player: e.target.value })}><option value="">暂不设定，仅模拟发挥</option>{current.players.map(p => <option key={p.player_id} value={p.player_id}>{playerById[p.player_id]?.name}</option>)}</select></label></div>
-          <div className="future-submit"><span>{events.length} 站未来赛事 · 所有表现均为假设</span><button className="btn primary" disabled={busy}>{busy ? '正在计算…' : '推演这条 If 线'}</button></div>
-        </form>}
-        {result && <section className="future-result" aria-live="polite"><span className="future-kicker">SCENARIO RESULT / 02</span><h2>如果这些假设成立</h2>
-          <p>已收录基线 → 加入 {result.assumption_manifest.length} 站后的条件排名。综合分为本站模型分，不是 HLTV 官方分数。</p>
-          <div className="future-outcomes">{result.assumption_manifest.map(e => <div key={e.name}><small>{e.name}</small><b>{e.mvp_name === '未设定' ? 'MVP 未设定' : `${e.mvp_name} · 假设 MVP`}</b><span>{e.players.length} 位选手 · {e.start_date}</span></div>)}</div>
-          <Table headers={['推演排名', '基线排名', '升降', '选手', '收录赛事 Rating', '图数', 'MVP', '综合分', '分数变化']} rows={result.rows.map(r => [r.rank, r.before_rank, r.change === 0 ? '—' : r.change > 0 ? `↑${r.change}` : `↓${-r.change}`, r.name, `${f(r.before_rating, 3)} → ${f(r.after_rating, 3)}`, `${r.before_maps} → ${r.after_maps}`, `${r.before_mvp} → ${r.after_mvp}`, `${f(r.before)} → ${f(r.after)}`, delta(r.score_delta)])} />
-          <p className="future-caption">基线仅含已收录且已结束赛事，最晚结束日 {result.baseline_last_event_end}；快照更新 {result.baseline_snapshot_updated || '未注明'}。未设置的选手分数不变，名次可能因他人变化而移动。{result.excluded_records > 0 && `另有 ${result.excluded_records} 条缺日期或未结束记录未纳入。`}</p>
-          <div className="actions"><Save title={`未来 If 线 · ${events.length} 站（${year}）`} payload={{ type: 'scenario', mode: 'future_events', year, events, result }} /><button className="btn" onClick={() => exportFile('未来If线推演.json', result)}>导出推演</button></div>
-        </section>}
-        <details className="future-method"><summary>推演依据与参考项目</summary><p>赛程核对日期：{catalog.verified_at}。已开赛赛事会自动退出可选列表，赛程不会自动联网更新。赛事级别及权重是本站评价设定。</p><p>Rating 按图数加权；表现、荣誉及队伍成绩按既有年度模型计算。这里回答“如果成立会怎样”，不提供获胜概率，不补造未来 ADR 或强敌数据。</p><p>参考 <a href="https://github.com/bootsh-zvuat/IFTV-TOP20" target="_blank" rel="noreferrer">IFTV-TOP20</a> 的逐赛事评分和排名对比思路；本页仅追加未来假设，历史记录保持固定。</p></details>
-      </section>}
-  </>;
+
+          {events.length > 0 && (
+            <div className="future-stations" aria-label="已选改写赛事队列">
+              {events.map((ev, i) => {
+                const meta = eventMap[ev.event_id];
+                const mvpName = (meta?.eligible_players || []).find(p => p.player_id === ev.mvp_player)?.name || '未设定';
+                return (
+                  <button
+                    type="button"
+                    key={ev.event_id}
+                    className={'future-station ' + (i === active ? 'selected' : '')}
+                    aria-pressed={i === active}
+                    onClick={() => setActive(i)}
+                  >
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    {meta?.name_zh || meta?.name || ev.event_id}
+                    <small>{ev.players.length} 位选手 · If 线 MVP {mvpName}</small>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {current && currentMeta && (
+            <form onSubmit={e => { e.preventDefault(); runSimulation(); }}>
+              <div className="future-event-head">
+                <div>
+                  <h3>02 / 改写本站赛果：{currentMeta.name}</h3>
+                  <p className="future-caption" style={{ margin: '6px 0 0' }}>
+                    {currentMeta.period_start} — {currentMeta.period_end} · {currentMeta.tier}（权重 {currentMeta.weight_label}）·
+                    真实冠军 <b>{currentMeta.actual_winner || '—'}</b> · 真实 MVP <b>{currentMeta.actual_mvp_name || '—'}</b>
+                    {currentMeta.official_evp_pending && ' · 注：截至 2026-12-17 本站官方 EVP 尚未公布'}
+                    {currentMeta.source_url && (
+                      <> · <a href={currentMeta.source_url} target="_blank" rel="noreferrer">赛事档案 ↗</a></>
+                    )}
+                  </p>
+                </div>
+                <div className="replay-head-actions">
+                  <button type="button" className="btn" onClick={restoreCurrentReal}>恢复本站真实赛果</button>
+                  {events.length > 1 && (
+                    <button type="button" className="text-link" onClick={() => removeEventAt(active)}>移除本站</button>
+                  )}
+                </div>
+              </div>
+
+              <div className="replay-add-bar">
+                <select
+                  aria-label="添加本站其他参赛选手"
+                  value={addPlayerId}
+                  onChange={e => setAddPlayerId(e.target.value)}
+                  disabled={!addablePlayers.length}
+                >
+                  {addablePlayers.length === 0 ? (
+                    <option value="">本站全部已收录选手已在列表中</option>
+                  ) : (
+                    addablePlayers.map(p => (
+                      <option key={p.player_id} value={p.player_id}>
+                        {p.name}（{p.team || '未知战队'} · {p.in_actual_stats ? `实测 ${f(p.actual_rating)}` : `赛季均值 ${f(p.baseline_rating)}`}）
+                      </option>
+                    ))
+                  )}
+                </select>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!addPlayerId}
+                  onClick={addEligiblePlayer}
+                >
+                  ＋ 添加参赛选手（池共 {currentMeta.eligible_players.length} 人）
+                </button>
+              </div>
+
+              <div className="future-player-scroll">
+                <table className="future-player-table">
+                  <thead>
+                    <tr>
+                      <th>选手与真实基线</th>
+                      <th>If 线 Rating</th>
+                      <th>图数</th>
+                      <th>战队与名次（同队联动）</th>
+                      <th>EVP</th>
+                      <th><span className="sr-only">操作</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {current.players.map((p, i) => {
+                      const ep = eligibleMap[p.player_id];
+                      return (
+                        <tr key={p.player_id}>
+                          <td>
+                            <strong>{ep?.name || p.player_id}</strong>
+                            <small>
+                              {ep?.in_actual_stats
+                                ? `真实 ${f(ep.actual_rating)} · ${ep.actual_maps}图 · ${ep.actual_team_place}${ep.actual_award !== '无' ? ` · ${ep.actual_award}` : ''}`
+                                : `参赛名单成员 · 赛季均值 ${f(ep?.baseline_rating)}`}
+                            </small>
+                          </td>
+                          <td>
+                            <input
+                              aria-label={`Rating ${i + 1}`}
+                              required
+                              type="number"
+                              min="0"
+                              max="3"
+                              step="0.01"
+                              value={p.rating}
+                              onChange={e => patchPlayer(i, { rating: e.target.value })}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              aria-label={`图数 ${i + 1}`}
+                              required
+                              type="number"
+                              min="1"
+                              max="50"
+                              step="1"
+                              value={p.maps}
+                              onChange={e => patchPlayer(i, { maps: e.target.value })}
+                            />
+                          </td>
+                          <td>
+                            <div className="future-team">
+                              <span className="future-team-name">{p.team || '暂未收录'}</span>
+                              <select
+                                aria-label={`队伍成绩 ${i + 1}`}
+                                disabled={!p.team}
+                                value={p.team_place}
+                                onChange={e => patchPlayer(i, { team_place: e.target.value })}
+                              >
+                                {PLACES.map(pl => <option key={pl} value={pl}>{pl}</option>)}
+                              </select>
+                            </div>
+                          </td>
+                          <td>
+                            <input
+                              aria-label={`EVP ${i + 1}`}
+                              type="checkbox"
+                              disabled={current.mvp_player === p.player_id}
+                              checked={current.mvp_player !== p.player_id && p.evp}
+                              onChange={e => patchPlayer(i, { evp: e.target.checked })}
+                            />
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="text-link"
+                              disabled={current.players.length <= 1}
+                              onClick={() => patchCurrentEvent({
+                                players: current.players.filter((_, j) => j !== i),
+                                mvp_player: current.mvp_player === p.player_id ? '' : current.mvp_player,
+                              })}
+                            >
+                              移除
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="future-mvp">
+                <div>
+                  <h3>03 / 设定本站 If 线 MVP</h3>
+                  <p>若将 MVP 改给新选手，原真实 MVP（{currentMeta.actual_mvp_name || '无'}）会自动取消，避免单站双 MVP。</p>
+                </div>
+                <label className="field">
+                  If 线 MVP 得主
+                  <select
+                    aria-label="假设 MVP 得主"
+                    value={current.mvp_player}
+                    onChange={e => patchCurrentEvent({ mvp_player: e.target.value })}
+                  >
+                    <option value="">不设 MVP</option>
+                    {current.players.map(p => (
+                      <option key={p.player_id} value={p.player_id}>
+                        {eligibleMap[p.player_id]?.name || p.player_id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="future-submit">
+                <span>已选 {events.length} 站 {replayYear} 赛事 · 提交后将与真实终榜逐项对比</span>
+                <button className="btn primary" disabled={busy || events.some(e => !e.players.length)}>
+                  {busy ? '正在重新计算年度终榜…' : '运行 If 线推演'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {result && (
+            <section className="future-result" aria-live="polite">
+              <div className="future-event-head" style={{ marginTop: 0 }}>
+                <div>
+                  <h2>真实 {replayYear} 终榜 vs If 线终榜</h2>
+                  <p style={{ margin: '6px 0 0', color: 'var(--mute)', fontSize: 14 }}>{result.method}</p>
+                </div>
+                <label className="replay-toggle">
+                  <input
+                    type="checkbox"
+                    checked={onlyChanged}
+                    onChange={e => setOnlyChanged(e.target.checked)}
+                  />
+                  仅看发生变动的选手
+                </label>
+              </div>
+
+              {result.summary && (
+                <div className="replay-kpi-strip">
+                  <div>
+                    <small>年度 TOP 1</small>
+                    <b>
+                      {result.summary.top1_changed
+                        ? `${result.summary.before_top1} → ${result.summary.after_top1}`
+                        : `${result.summary.after_top1}（未易主）`}
+                    </b>
+                  </div>
+                  <div>
+                    <small>最大上升</small>
+                    <b>
+                      {result.summary.biggest_riser
+                        ? `${result.summary.biggest_riser.name} ↑${result.summary.biggest_riser.change}（#${result.summary.biggest_riser.rank}）`
+                        : '无名次上升'}
+                    </b>
+                  </div>
+                  <div>
+                    <small>最大下滑</small>
+                    <b>
+                      {result.summary.biggest_faller
+                        ? `${result.summary.biggest_faller.name} ↓${-result.summary.biggest_faller.change}（#${result.summary.biggest_faller.rank}）`
+                        : '无名次下滑'}
+                    </b>
+                  </div>
+                  <div>
+                    <small>改写范围</small>
+                    <b>{result.summary.rewritten_event_count} 站 · {result.summary.affected_player_count} 人变动</b>
+                  </div>
+                </div>
+              )}
+
+              <div className="future-outcomes">
+                {(result.rewritten_events || []).map(ev => (
+                  <div key={ev.event_id}>
+                    <small>{ev.name_zh || ev.name}（{ev.tier}）</small>
+                    <b>MVP：{ev.before_mvp} → {ev.after_mvp}</b>
+                    <span>冠军：{ev.before_winner} → {ev.after_winner}</span>
+                    {ev.auto_adjustments?.length > 0 && (
+                      <span className="replay-auto-note">自动联动：{ev.auto_adjustments.slice(0, 3).join('；')}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <Table
+                headers={['If 排名', '真实排名', '升降', '选手', 'Rating 变化', '图数', 'MVP / EVP', '模型综合分', '分数变化']}
+                rows={displayedRows.map(r => [
+                  r.rank,
+                  r.before_rank,
+                  r.change === 0 ? '—' : r.change > 0 ? `↑${r.change}` : `↓${-r.change}`,
+                  r.name,
+                  `${f(r.before_rating, 3)} → ${f(r.after_rating, 3)}`,
+                  `${r.before_maps} → ${r.after_maps}`,
+                  `${r.before_mvp}/${r.before_evp} → ${r.after_mvp}/${r.after_evp}`,
+                  `${f(r.before)} → ${f(r.after)}`,
+                  delta(r.score_delta),
+                ])}
+              />
+
+              <div className="actions">
+                <Save
+                  title={`${replayYear} If 线复盘 · ${events.length} 站`}
+                  payload={{
+                    type: 'scenario',
+                    mode: 'season_replay',
+                    year: replayYear,
+                    events,
+                    result: { summary: result.summary, rewritten_events: result.rewritten_events, rows: (result.rows || []).slice(0, 30), method: result.method },
+                  }}
+                />
+                <button className="btn" onClick={() => exportFile(`If线复盘_${replayYear}.json`, result)}>
+                  导出推演 JSON
+                </button>
+              </div>
+            </section>
+          )}
+        </section>
+      )}
+    </>
+  );
 }

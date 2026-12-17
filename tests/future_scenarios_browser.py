@@ -15,6 +15,7 @@ with sync_playwright() as p:
     page.get_by_label('未来赛事', exact=True).wait_for()
     options = page.get_by_label('未来赛事', exact=True).locator('option').all_text_contents()
     assert len(options) == 4 and not any('Cologne' in x for x in options)
+    page.get_by_label('未来赛事', exact=True).select_option('blast-rivals-hong-kong-2026')
     for width in (2215, 1440, 390):
         page.set_viewport_size({'width': width, 'height': 1000})
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), width

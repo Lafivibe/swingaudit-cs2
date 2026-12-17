@@ -2,19 +2,11 @@
    SwingAudit · Tactical Dossier / Broadcast Almanac UI  (2026-10-30)
    Graphite + concrete paper, single signal orange, CT steel blue for duels.
    ========================================================================== */
-@import '@fontsource/barlow-condensed/500.css';
-@import '@fontsource/barlow-condensed/600.css';
-@import '@fontsource/barlow-condensed/700.css';
-@import '@fontsource/barlow-condensed/800.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
-@import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource-variable/inter-tight';
 
 :root {
-  --font-sans: 'Inter Tight Variable', 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
-  --font-display: 'Barlow Condensed', 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+  --font-sans: 'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'MiSans', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
   --ink: #0d0e10;
   --ink-2: #141518;
   --ink-3: #1b1d21;
@@ -139,7 +131,7 @@ main > * { animation: none; }
 }
 .hero-photo {
   position: absolute; inset: 0; z-index: -2;
-  background: url('/dossier-corridor.webp') 62% 50% / cover no-repeat;
+  background: none;
   filter: grayscale(.25) contrast(1.06) brightness(.72);
   animation: slowPush 26s ease-out both;
 }

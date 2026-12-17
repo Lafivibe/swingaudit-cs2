@@ -50,3 +50,15 @@
 - gungor-major-mvps: MIT — https://github.com/gungorMetehan/csgo-cs2/blob/main/LICENSE
 - dsckgec-career: MIT — https://github.com/DSCKGEC/CS-GO-Professionals/blob/main/LICENSE
 - rlinv1-top20-rosters: not returned by GitHub license API
+
+## 2026-12-17 2026 全年收官同步记录
+
+2026 赛季全部 S-Tier / Big Event 已于 2026-12-13（PGL Major Singapore 2026）收官，HLTV 官方 2026 Top 20 将于 2026-12-23 起揭晓。本次同步补充了 2026 年 10 月中旬至 12 月 13 日 5 站收官核心赛事与 Valve VRS 2026-12-07 官方 GitHub 榜单：
+
+- **Thunderpick World Championship 2026**（2026-10-14..2026-10-18，HLTV #8932）：https://www.hltv.org/events/8932/thunderpick-world-championship-2026
+- **PGL Masters Bucharest 2026**（2026-10-24..2026-10-31，HLTV #8050）：https://www.hltv.org/events/8050/pgl-masters-bucharest-2026 、https://www.hltv.org/news/45920/the-evps-and-all-stars-of-pgl-masters-bucharest
+- **IEM Beijing 2026**（2026-11-02..2026-11-08，HLTV #8245）：https://www.hltv.org/events/8245/iem-beijing-2026 、https://www.hltv.org/news/45948/the-evps-and-all-stars-of-iem-beijing-2026
+- **BLAST Rivals Hong Kong 2026 / Season 2**（2026-11-11..2026-11-15，HLTV #8251）：https://www.hltv.org/events/8251/blast-rivals-2026-season-2 、https://www.hltv.org/news/45998/the-evps-and-all-stars-of-blast-rivals-2026-season-2
+- **PGL Major Singapore 2026**（2026-11-24..2026-12-13，HLTV #8315）：https://www.hltv.org/events/8315/pgl-major-singapore-2026 、https://www.hltv.org/news/46244/molodoy-claims-pgl-major-singapore-mvp-medal （截至 2026-12-17 HLTV 尚未公布本届 Major 官方 EVP，暂仅计入官方 MVP `molodoy`）
+- **Valve Regional Standings (VRS) 2026-12-07**：https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/live/2026/standings_global_2026_12_07.md
+

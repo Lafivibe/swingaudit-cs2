@@ -1,16 +1,28 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Compass, Scales, MagnifyingGlass, ChartLine, GitBranch, List, X, BookmarkSimple, Download, BookOpen } from '@phosphor-icons/react';
 import './connected.css';
 import './dossier.css';
 import './atlas.css';
-import AnswerMarkdown from './AnswerMarkdown';
 import { useConversationStore } from './useConversationStore';
 import './agent.css';
-import FutureScenarios from './FutureScenarios';
 import AtlasWaterBackground from './AtlasWaterBackground';
 import PlayerDirectory from './PlayerDirectory';
 import { buildEventIndex, searchEventIndex } from './eventSearch';
 import './events.css';
+
+const LazyAnswerMarkdown = React.lazy(() => import('./AnswerMarkdown'));
+const FutureScenarios = React.lazy(() => import('./FutureScenarios'));
+const RankingsPage = React.lazy(() => import('./pages/RankingsPage'));
+const LibraryPage = React.lazy(() => import('./pages/LibraryPage'));
+const ResearchPage = React.lazy(() => import('./pages/LibraryPage').then(m => ({ default: m.ResearchPage })));
+
+function AnswerMarkdown({ text }) {
+  return (
+    <Suspense fallback={<p className="future-caption">正在排版分析内容…</p>}>
+      <LazyAnswerMarkdown text={text} />
+    </Suspense>
+  );
+}
 
 const Context = createContext(null);
 const useResearch = () => useContext(Context);
@@ -110,7 +122,7 @@ const workflows = [
   ['/compare', '模块 01 · 位置与面板', '同位置选手对比', '对齐破点、主狙、自由人等战术职责，在相同赛事与对手强度下对比真实贡献。', Scales],
   ['/verify', '模块 02 · 事实与规则', '社区言论求证', '针对“只会打弱队”“保枪刷 K/D”等常见争论，调取分站记录与 Rating 3.0 规则核实。', MagnifyingGlass],
   ['/rankings', '模块 03 · 荣誉与强敌', '年度 Top 20 排名预测', '结合大赛含金量、MVP/EVP 荣誉与对阵强队表现，追踪与复盘年度排名。', ChartLine],
-  ['/scenarios', '模块 04 · 动态沙盘', 'If 线与 MVP 推演', '设定未来赛事的参赛表现与 MVP 归属，查看不同 If 线下的年度排名变化。', GitBranch]
+  ['/scenarios', '模块 04 · 动态沙盘', 'If 线与 2026 全赛事复盘', '重演 2026 全年 24 站已完赛赛事，改写冠军、MVP 与选手发挥，对比真实与 If 线年度排名变化。', GitBranch]
 ];
 
 const f = (v, n = 2) => (v == null ? '—' : Number(v).toFixed(n));
@@ -131,6 +143,46 @@ async function api(path, body, signal, extraHeaders) {
   try { out = await res.json(); } catch { throw Error('后端未启动或返回无效数据，请检查服务后重试。'); }
   if (!res.ok) throw Error(out.error || '数据请求失败');
   return out;
+}
+
+function hydrateSeason(season) {
+  if (!season || season._partial_season || !season._hydrate_events) return season;
+  const eventMeta = new Map((season.events || []).map(e => [e.name, e]));
+  const byEvent = new Map((season.events || []).map(e => [e.name, []]));
+  const players = (season.players || []).map(p => {
+    const pEvents = (p.events || []).map(r => {
+      const meta = eventMeta.get(r.event) || {};
+      const fullRow = {
+        player_id: p.id,
+        ...(p.source_ids?.[0] != null ? { source_player_id: p.source_ids[0] } : {}),
+        ...(meta.name_zh ? { event_zh: meta.name_zh } : {}),
+        ...(meta.tier ? { tier: meta.tier } : {}),
+        ...(meta.weight != null ? { source_weight: meta.weight } : {}),
+        ...(meta.hltv_event_id != null ? { hltv_event_id: meta.hltv_event_id } : {}),
+        ...(meta.period_start ? { period_start: meta.period_start } : {}),
+        ...(meta.period_end ? { period_end: meta.period_end } : {}),
+        ...r
+      };
+      const bucket = byEvent.get(r.event);
+      if (bucket) bucket.push({ ...fullRow, name: p.name });
+      return fullRow;
+    });
+    return { ...p, events: pEvents };
+  });
+  const events = (season.events || []).map(e => ({
+    ...e,
+    players: byEvent.get(e.name) || e.players || []
+  }));
+  return { ...season, _hydrate_events: false, players, events };
+}
+
+function hydrateBundle(b) {
+  if (!b?.data?.seasons) return b;
+  const seasons = {};
+  for (const [y, s] of Object.entries(b.data.seasons)) {
+    seasons[y] = hydrateSeason(s);
+  }
+  return { ...b, data: { ...b.data, seasons } };
 }
 
 function Note({ children }) { return <div className="note"><span>{children}</span></div>; }
@@ -333,7 +385,7 @@ function buildLivePageContext({ path = '/', year = '2026', metric = 'overall', p
     };
   }
   if (path.startsWith('/scenarios')) {
-    const evName = uiContext.scenarioEvent || '未开赛焦点赛事';
+    const evName = uiContext.scenarioEvent || '2026 完赛焦点赛事';
     const mvpName = uiContext.scenarioMvp || '';
     return {
       pageName: 'If 线推演',
@@ -354,12 +406,12 @@ function buildLivePageContext({ path = '/', year = '2026', metric = 'overall', p
     const tp = season?.players?.find(p => p.id === pid);
     const rp = bundle?.roles?.seasons?.[year]?.players?.find(r => r.id === pid);
     const pName = tp?.name || pid;
-    const pRole = rp?.role_short || rp?.role_name || '职业选手';
+    const pRole = rp?.role_short || rp?.role_name || tp?.role_short || '职业选手';
     const pRating = tp?.rating_estimate != null ? Number(tp.rating_estimate).toFixed(2) : '—';
     return {
       pageName: `选手档案 · ${pName}`,
       badgeText: `${year} 赛季 · Rating ${pRating}`,
-      detailText: `正在浏览选手 ${pName} 的 ${year} 赛季档案（主力战队：${tp?.events?.[0]?.team || '—'} · 参赛 ${tp?.events?.length || 0} 站 / ${tp?.maps || 0} 图 · 综合 Rating ${pRating} · ${tp?.mvp || 0} MVP / ${tp?.evp || 0} EVP · 场上位置：${pRole}）`,
+      detailText: `正在浏览选手 ${pName} 的 ${year} 赛季档案（主力战队：${tp?.team || tp?.events?.[0]?.team || '—'} · 参赛 ${tp?.event_count ?? tp?.events?.length ?? 0} 站 / ${tp?.maps || 0} 图 · 综合 Rating ${pRating} · ${tp?.mvp || 0} MVP / ${tp?.evp || 0} EVP · 场上位置：${pRole}）`,
       selectedPlayers: [pid],
       focusedPlayer: pName,
       focusedEvent: '',
@@ -395,8 +447,8 @@ function buildLivePageContext({ path = '/', year = '2026', metric = 'overall', p
     const topEv = (evObj?.players || []).slice(0, 3).map(p => `${p.name}(${p.rating ?? '—'})`).join('、');
     return {
       pageName: `赛事详情 · ${evName}`,
-      badgeText: `${evObj?.tier || year + ' 赛季'} · ${evObj?.players?.length || 0} 位选手`,
-      detailText: `正在浏览 ${year} 赛季赛事「${evName}」（级别：${evObj?.tier || '重点赛事'} · 收录 ${evObj?.players?.length || 0} 位参赛选手${topEv ? ` · 领跑选手：${topEv}` : ''}）`,
+      badgeText: `${evObj?.tier || year + ' 赛季'} · ${evObj?.player_count ?? evObj?.players?.length ?? 0} 位选手`,
+      detailText: `正在浏览 ${year} 赛季赛事「${evName}」（级别：${evObj?.tier || '重点赛事'} · 收录 ${evObj?.player_count ?? evObj?.players?.length ?? 0} 位参赛选手${topEv ? ` · 领跑选手：${topEv}` : ''}）`,
       selectedPlayers: (evObj?.players || []).slice(0, 2).map(p => p.id),
       focusedPlayer: evObj?.players?.[0]?.name || '',
       focusedEvent: evName,
@@ -758,7 +810,6 @@ function Agent({ verify: verifyProp = false }) {
             requestAnimationFrame(() => questionField.current?.focus());
           }}
         >
-          <AtlasWaterBackground className="agent-water-background" position="absolute" speed={0.95} scale={1.15} contrast={0.95} maxDpr={1.5} zIndex={0} />
           <DragGripIcon />
           <span className="pill-dot" aria-hidden="true" />
           <span className="floating-emblem-orb is-sm" aria-hidden="true">
@@ -777,7 +828,6 @@ function Agent({ verify: verifyProp = false }) {
         className={`agent-panel reading-agent floating-agent${result ? ' has-answer' : ''}${minimized ? ' is-minimized' : ''}${dragPos ? ' is-custom-pos' : ''}${isDragging ? ' is-dragging' : ''}`}
         aria-label={verify ? '言论求证助手' : '赛事分析助手'}
       >
-        <AtlasWaterBackground className="agent-water-background" position="absolute" speed={0.95} scale={1.1} contrast={1.0} surge={false} maxDpr={1.5} zIndex={0} />
         <header
           className="floating-drag-header"
           onPointerDown={e => startDrag(e, panelRef.current)}
@@ -945,20 +995,32 @@ function Home() {
   const lead = basePlayers[0];
   const maxRating = Math.max(...topPlayers.slice(0, 10).map(p => p._stat?.value || p.rating_estimate || 0), 1.5);
   const blumTable = season?.blum_2026_table;
+  const seasonPlayerById = useMemo(
+    () => Object.fromEntries((season?.players || []).map(p => [p.id, p])),
+    [season]
+  );
+  const totalAllRows = useMemo(
+    () => Object.values(bundle?.coverage?.seasons || {}).reduce((n, s) => n + (s.rows || 0), 0) || 38954,
+    [bundle]
+  );
+  const totalAllPlayers = useMemo(
+    () => Object.values(bundle?.coverage?.seasons || {}).reduce((n, s) => n + (s.players || 0), 0) || 6943,
+    [bundle]
+  );
   const quickQuestions = [
-    '“ZywOo 全靠小组赛虐菜和残局保枪刷数据，打 Top 5 强队和决赛硬仗还得看真神 donk”？',
-    '“donk 1.41 的逆天面板全靠绿龙四保一喂闪吸血和中小比赛炸鱼，遇上超级精英赛就哑火”？',
-    '“m0NESY 和 NiKo 去猎鹰就是刷 EVP 陪跑，一进大型赛事总决赛就双双隐身拉胯”？',
-    '“ropz 和 sh1ro 纯靠残局卖队友保枪刷 K/D，没有大C带飞就是抱大腿混荣誉的体系老六”？'
+    '“ZywOo 2026 全年 6 座 MVP 与 1.38 Rating 已经锁死年度第一，donk 凭 1.36 Rating 根本追不上”？',
+    '“molodoy 凭 PGL 新加坡 Major 冠军 + 1.44 Rating MVP 能否在 2026 年终前五反超 m0NESY”？',
+    '“KSCERATO 年底连夺 Thunderpick 与香港对抗赛两座 MVP 并圆梦 Major，今年排前几”？',
+    '“ropz 和 sh1ro 纯靠残局卖队友保枪刷 K/D，没有大C带飞就是混荣誉的体系老六”？'
   ];
   const ledger = [
-    [season ? season.events.length : 19, 'L1', '收录分站赛事', 'EVENTS'],
-    [season ? season.rows : 692, 'L1/L2', '赛果与强敌记录', 'ROWS'],
-    [roleCount || 85, 'L3', '战术位置分位画像', 'ROLES'],
-    [rulesCount || 8, 'L4', '官方规则与评选准则', 'RULES']
+    [season ? season.events.length : 24, '分站赛事', '收录重点赛事', 'events'],
+    [season ? season.rows : 2427, '强敌交手', '赛果与强敌记录', 'rows'],
+    [roleCount || 447, '位置画像', '战术位置分位画像', 'roles'],
+    [rulesCount || 8, '评选准则', '官方规则与评选准则', 'rules']
   ];
   const blumRatingRows = [
-    ['overall', 'Rating 3.02'],
+    ['overall', 'Rating 3.0'],
     ['vs_top5', 'VS TOP5 队伍'],
     ['vs_top10', 'VS TOP10 队伍'],
     ['vs_top20', 'VS TOP20 队伍'],
@@ -973,7 +1035,7 @@ function Home() {
     <div className="dossier-home">
       <section className="atlas-hero">
         <div className={`atlas-plate${plateWarm ? ' is-warm' : ''}`} aria-hidden="true">
-          <img src="/atlas-arch.50f98d6c2e60.webp" alt="" width="1672" height="941" loading="eager" decoding="sync" fetchPriority="high" />
+          <img src="/atlas-arch.6b6b3aec3626.webp" alt="" width="1400" height="788" loading="eager" decoding="sync" fetchPriority="high" />
           <TacticalLines />
           <span className="callout c-a"><i />A 小道 · 走廊高台</span>
           <span className="callout c-mid"><i />中门 · 双扇木门</span>
@@ -982,29 +1044,46 @@ function Home() {
         <div className="plate-meta">
           <span>当前焦点 · {year} 赛季</span>
           <span>当季收录 {season ? season.events.length : 0} 站赛事 · {season ? season.rows : 0} 条参赛记录 · {season ? season.players.length : 0} 位选手</span>
-          <span>全库覆盖 2012–2026 共 15 赛季 · 38,895 条实测记录 · 6,943 人次选手档案</span>
+          <span>全库覆盖 2012–2026 共 15 赛季 · {totalAllRows.toLocaleString('en-US')} 条实测记录 · {totalAllPlayers.toLocaleString('en-US')} 人次档案</span>
         </div>
         <div className="hero-copy">
-          <p className="kicker">CS2 职业选手实证观察室</p>
           <h1>
-            <span className="h1-zh">拨开面板迷雾，<br />锚定赛场真章。</span>
-            <span className="h1-en">Beyond the scoreboard, into the truth.</span>
+            <span className="h1-zh">CS2 职业赛事与选手实证观察室</span>
           </h1>
-          <p className="hero-lede">围绕“破除唯面板论与印象流”的研究主题，整合 2012–2026 跨赛季分站赛事、历届 Major 档案、CT/T 阵营与地图池、真实 Demo 战术位置画像及 Rating 3.0 评价规则，支撑同位置选手对比、社区言论求证、年度 Top 20 排名预测与赛事 MVP 动态推演。</p>
+          <p className="hero-lede">整合 2012–2026 共 15 个赛季分站赛事、25 届 Major 档案、CT/T 阵营与地图池、战术位置画像与 Rating 3.0 评选规则，支持同位置对比、社区言论求证、2026 封盘预测与全年 24 站 If 线复盘推演。</p>
           <div className="hero-cta-row">
-            <Link to="/compare" className="btn primary">开始同位置选手对比 <ArrowRight size={18} weight="bold" /></Link>
-            <Link to="/verify" className="btn ghost">社区争议言论求证</Link>
+            <Link to="/scenarios" className="btn primary">2026 全赛事 If 线复盘 <ArrowRight size={18} weight="bold" /></Link>
+            <Link to="/compare" className="btn ghost">同位置选手对比</Link>
+            <Link to="/verify" className="btn ghost">社区言论求证</Link>
           </div>
         </div>
         {lead && (
           <Link to={'/players/' + route(lead.id)} className="hero-readout" aria-label={`焦点选手 ${lead.name}`}>
-            <span className="readout-label">{year === '2026' ? 'No. 01 · 2026 综合排名第一' : (lead.official_rank ? `No. 01 · ${year} 官方年度第一` : `No. 01 · ${year} 赛季综合领跑`)}</span>
+            <span className="readout-label">{year === '2026' ? 'No. 01 · 2026 封盘综合领跑' : (lead.official_rank ? `No. 01 · ${year} 官方年度第一` : `No. 01 · ${year} 赛季综合领跑`)}</span>
             <strong>{lead.name}</strong>
             <span className="readout-num">{f(lead.rating_estimate)}</span>
-            <span className="readout-meta">{lead.weighted_honor_score != null ? `Rating 3.02 · ${lead.maps} 图 · ${lead.mvp} MVP / ${lead.evp} EVP · 积分 ${f(lead.weighted_honor_score)}` : `赛季加权 Rating · ${lead.maps} 图 · ${lead.mvp} MVP / ${lead.evp} EVP`}</span>
+            <span className="readout-meta">{lead.weighted_honor_score != null ? `Rating 3.0 · ${lead.maps} 图 · ${lead.mvp} MVP / ${lead.evp} EVP · 积分 ${f(lead.weighted_honor_score)}` : `赛季加权 Rating · ${lead.maps} 图 · ${lead.mvp} MVP / ${lead.evp} EVP`}</span>
           </Link>
         )}
       </section>
+
+      {year === '2026' && (
+        <section className="finale-strip" aria-label="2026 赛季收官速报">
+          <div className="finale-strip-item">
+            <small>2026-12-13 收官 Major</small>
+            <strong>PGL 新加坡 Major：FURIA 3–1 NAVI · MVP molodoy (1.44)</strong>
+          </div>
+          <div className="finale-strip-item">
+            <small>2026 全年 24 站封盘</small>
+            <strong>ZywOo 6 MVP / donk 1.36 / KSCERATO 2 MVP / molodoy Major MVP</strong>
+          </div>
+          <div className="finale-strip-item">
+            <small>HLTV 2026 Top 20</small>
+            <strong>12 月 23 日起揭晓 · 现已开放全年 24 站 If 线反事实改写</strong>
+          </div>
+          <Link to="/scenarios" className="btn primary finale-strip-cta">改写 2026 结局 →</Link>
+        </section>
+      )}
 
       <form className="query-console" onSubmit={e => { e.preventDefault(); openVerify(q); }}>
         <div className="query-console-row">
@@ -1034,16 +1113,16 @@ function Home() {
       <section className="paper-zone">
         <div className="zone-head">
           <div>
-            <span className="section-no">赛季数据年鉴 · SEASON LEDGER</span>
+            <span className="section-no">赛季数据年鉴</span>
             <h2>{year} 赛季 Top 10 焦点选手与荣誉面板</h2>
           </div>
           <Scope />
         </div>
         <div className="ledger-grid">
           <div className="ledger-figures">
-            {ledger.map(([n, layer, label, en]) => (
-              <div key={en} className="figure">
-                <span className="figure-layer">{layer} · {en}</span>
+            {ledger.map(([n, layer, label, key]) => (
+              <div key={key} className="figure">
+                <span className="figure-layer">{layer}</span>
                 <strong>{Number(n).toLocaleString('en-US')}</strong>
                 <span>{label}</span>
               </div>
@@ -1067,27 +1146,28 @@ function Home() {
                 {blumTable && (
                   <div className="actions" style={{ marginBottom: '14px' }}>
                     <button type="button" className={'btn ' + (ledgerTab === 'summary' ? 'primary' : '')} onClick={() => setLedgerTab('summary')}>Top 10 综合荣誉与核心面板</button>
-                    <button type="button" className={'btn ' + (ledgerTab === 'events' ? 'primary' : '')} onClick={() => setLedgerTab('events')}>2026 已结束赛事加权个人荣誉积分（19 站）</button>
+                    <button type="button" className={'btn ' + (ledgerTab === 'events' ? 'primary' : '')} onClick={() => setLedgerTab('events')}>2026 全年完赛赛事荣誉矩阵（{blumTable.events.length} 站）</button>
                     <button type="button" className={'btn ' + (ledgerTab === 'ratings' ? 'primary' : '')} onClick={() => setLedgerTab('ratings')}>Top 10 十维细分 Rating 矩阵</button>
                   </div>
                 )}
                 {blumTable && ledgerTab === 'events' ? (
                   <Table topScroll
-                    headers={['2026 已结束赛事', '权重', ...blumTable.top10.map(t => `TOP${t.rank} ${t.name}`)]}
+                    headers={['2026 已完赛赛事', '权重', ...blumTable.top10.map(t => `TOP${t.rank} ${t.name}`)]}
                     rows={[
                       ...blumTable.events.map(ev => [
-                        <b>{ev.name_zh}</b>,
+                        <b>{ev.name_zh || ev.name}</b>,
                         ev.weight_label,
                         ...blumTable.top10.map(t => {
-                          const cell = t.events?.[ev.name_zh];
-                          if (!cell) return '—';
-                          const [award, perf, wpts] = cell;
-                          return `${award !== '无' ? award + ' · ' : ''}${f(perf)} (${f(wpts)})`;
+                          const pObj = seasonPlayerById[t.id];
+                          const rec = pObj?.events?.find(r => r.event === ev.name);
+                          if (!rec) return '—';
+                          const aw = rec.award && rec.award !== '无' ? `${rec.award} · ` : '';
+                          return `${aw}${f(rec.rating)} (${rec.maps}图)`;
                         })
                       ]),
                       [
-                        <b>加权个人荣誉积分合计</b>,
-                        <b>@BLUM.</b>,
+                        <b>全年荣誉加权总分</b>,
+                        <b>{blumTable.events.length} 站</b>,
                         ...blumTable.top10.map(t => <b>{f(t.weighted_honor_score)}</b>)
                       ]
                     ]}
@@ -1098,8 +1178,11 @@ function Home() {
                     rows={blumRatingRows.map(([rKey, rLabel]) => [
                       <b>{rLabel}</b>,
                       ...blumTable.top10.map(t => {
-                        const pairVal = t.ratings?.[rKey];
-                        return pairVal ? `${f(pairVal[0])} (${pairVal[1]}图)` : '—';
+                        const pObj = seasonPlayerById[t.id];
+                        const bench = pObj?.multi_tier_benchmarks?.blum_2026?.[rKey];
+                        if (bench?.rating != null) return `${f(bench.rating)} (${bench.maps ?? '—'}图)`;
+                        if (rKey === 'overall' && pObj?.rating_estimate != null) return `${f(pObj.rating_estimate)} (${pObj.maps}图)`;
+                        return '—';
                       })
                     ])}
                   />
@@ -1107,7 +1190,7 @@ function Home() {
                   <Table topScroll
                     headers={
                       year === '2026'
-                        ? ['综合排名', '选手', '加权荣誉积分', 'MVP / EVP', '样本图数', metric === 'overall' ? 'Rating 3.02' : metrics[metric], 'vs Top 5 / Top 10', '大型赛淘汰赛 / 总决赛', '选手档案']
+                        ? ['综合排名', '选手', '加权荣誉积分', 'MVP / EVP', '样本图数', metric === 'overall' ? 'Rating 3.0' : metrics[metric], 'vs Top 5 / Top 10', '大型赛淘汰赛 / 总决赛', '选手档案']
                         : [metric === 'overall' ? (rankedPlayers.length ? '官方名次' : '综合排序') : '当前范围排序', '选手', '样本图数', metric === 'overall' ? '赛季加权 Rating' : metrics[metric], 'MVP / EVP', 'CT / T 实测', '选手档案']
                     }
                     rows={topPlayers.slice(0, 10).map((p, idx) => {
@@ -1776,39 +1859,6 @@ function formatAttrLabel(label) {
   return ATTR_LABEL_MAP[label] || label;
 }
 
-const ABLATION_DISPLAY = {
-  rating_baseline: {
-    name: '仅按赛季平均 Rating 排名',
-    rule: '按参赛地图数加权计算全年平均 Rating',
-    note: '只看个人场均数据，未区分赛事含金量与 MVP 荣誉，容易受中小型赛事高分影响。'
-  },
-  layer1_honor_baseline: {
-    name: '仅按大赛荣誉与战队成绩排名',
-    rule: '按赛事级别汇总冠亚军名次与 MVP / EVP 荣誉',
-    note: '能准确锁定榜首核心人选，但在荣誉相近的中游选手之间难以拉开差距。'
-  },
-  hybrid_ridge: {
-    name: '综合评估（均衡权重方案）',
-    rule: '大赛荣誉得分 + 强敌交手与参赛场次均衡加分',
-    note: '按均衡比例衡量对阵强队表现与大赛出场次数，适合直观对比各项加分来源。'
-  },
-  hybrid_gbr: {
-    name: '综合评估（大赛高光优先方案）',
-    rule: '大赛荣誉得分 + 顶级大赛高光表现额外加权',
-    note: '对顶级赛事高分表现给与更高权重，突出大赛关键场次的排名优势。'
-  },
-  hybrid_rf: {
-    name: '综合评估（大赛荣誉 + 强敌表现加成）',
-    rule: '大赛荣誉得分 + 对阵强队与顶级赛事表现加分',
-    note: '兼顾大赛冠军 MVP 含金量与对阵世界前十强队的实战发挥，与官方评选结果高度吻合。'
-  },
-  rf_historical_v1: {
-    name: '传统基础数据综合榜',
-    rule: '综合全年 Rating、总地图数、MVP 与 EVP 数量',
-    note: '不单独拆分赛事级别与强敌交手表现，作为基础数据排行参考。'
-  }
-};
-
 const ROLE_DISPLAY_MAP = {
   Awper: '主狙手',
   Entry: '突破手',
@@ -1822,378 +1872,12 @@ function formatRoleLabel(role) {
   return ROLE_DISPLAY_MAP[role] || role;
 }
 
-const DATASET_DISPLAY_MAP = {
-  'iftv-top20': ['2024–2025 分站赛事成绩与强敌交手记录', '赛事与强敌表现'],
-  'ageha6912-majors': ['2013–2025 历年 Top 20 榜单与 24 届 Major 决赛数据', '历届 Major 档案'],
-  'santtu777-hltv-top': ['2018–2024 年度前五十选手大赛、Major 与荣誉统计', '大赛与个人荣誉'],
-  'markzhdan-top20': ['2012–2025 历年年度评选核心指标与 MVP 统计', '年度评选档案'],
-  'danilofuchs-top20': ['2013–2022 历年官方 Top 20 获奖专访与报道索引', '官方评选报道'],
-  'raymondtoh94-hltv': ['职业选手 13 张比赛地图与 CT / T 攻防阵营表现', '地图池与攻防阵营'],
-  'tedtay-csgo': ['历年职业比赛单图十人详细面板、首杀与闪光助攻', '单场技术统计'],
-  'onestudio-hltv': ['2012–2022 历年职业赛事日程与场次记录', '历史赛程档案'],
-  'valve-vrs': ['Valve 官方全球战队积分榜与赛事分级名单', '官方战队积分'],
-  'ektarr-cs2': ['2023–2026 CS2 时代职业赛事单场与单图表现记录', 'CS2 赛事统计'],
-  'eupeutro-blast-2026': ['2026 重点赛事 Rating 3.0 与回合胜率贡献统计', '2026 赛季数据'],
-  'jamiepacker-roles': ['职业选手场上位置、存活时长、首杀与队友补枪统计', '场上位置与录像细节'],
-  'opencs2-telemetry': ['2026 职业赛现役地图攻防胜率、首杀时间与道具节奏', '现役地图攻防参考'],
-  'sneakyzero-economy': ['2026 职业赛回合经济与枪械配置统计', '回合经济与节奏'],
-  'griffin-ts-rounds': ['2024–2025 职业赛事逐回合进程与状态趋势记录', '赛事进程统计'],
-  'esportsbench-cs': ['历年国际大型赛事冠亚军、奖金池与参赛阵容索引', '赛事历史百科'],
-  'eshtiak-career': ['职业选手生涯累计地图、爆头率、道具伤害与互救统计', '职业生涯总览'],
-  'livanoff-merfaruk': ['2013–2023 历年职业赛事赛果与回合记录汇总', '历史赛果汇总'],
-  'pachellber-econ-r30': ['2024–2026 CS2 职业选手 Rating 3.0、回合发枪经济与 CT/T 官方位置', 'CS2 经济与角色'],
-  'nmwalsh-hltv-ids': ['14,171 名职业选手官方 HLTV ID、国籍与早期历史赛事索引', '选手与赛事索引'],
-  'gungor-major-mvps': ['2013–2025 历届 Major 锦标赛全部 130 人次 MVP 与 EVP 官方名录', 'Major 荣誉档案'],
-  'dsckgec-career': ['844 名职业选手生涯实名、手雷伤害、队友互救与 KPR / DPR 面板', '职业生涯扩展'],
-  'rlinv1-top20-rosters': ['Top 20 顶尖战队 103 名现役主力 Rating 2.1、KAST、ADR 与定妆照', '现役主力阵容']
-};
-
-function formatVrsShift(change) {
-  if (change == null) return '新入榜';
-  if (change === 0) return '持平';
-  return change > 0 ? `↑${change}` : `↓${Math.abs(change)}`;
-}
-
-function renderVrsRows(rows, isRegional = false, showMajorStage = true) {
-  return (rows || []).map(t => {
-    const baseCols = [
-      isRegional ? `${t.region_zh || '赛区'} #${t.regional_rank || t.rank}` : '#' + (t.global_rank || t.rank),
-      isRegional ? '#' + (t.global_rank || t.rank) : `${t.region_zh || '—'} #${t.regional_rank || t.rank}`,
-      formatVrsShift(t.rank_change),
-      <b>{f(t.points, 1)}</b>,
-      t.starting_rank_value != null ? `${f(t.starting_rank_value, 1)} (${t.h2h_adjustments >= 0 ? '+' : ''}${f(t.h2h_adjustments, 1)})` : '—',
-      <b>{t.team}</b>,
-      t.roster,
-      t.bounty_offered,
-      t.bounty_collected,
-      t.opponent_network,
-      t.lan_wins,
-      `${t.record_summary || '—'} · ${t.scaled_winnings || '$0'}`,
-    ];
-    if (showMajorStage) baseCols.push(t.major_stage || '—');
-    baseCols.push(t.source_url ? <a className="text-link" href={t.source_url} target="_blank" rel="noreferrer">查看明细 ↗</a> : '—');
-    return baseCols;
-  });
-}
-
 function Rankings() {
-  const { bundle, year, season, setUiContext } = useResearch();
-  const [pageMode, setPageMode] = useState('seasons');
-  const [viewMode, setViewMode] = useState('hybrid');
-  const [valTab, setValTab] = useState('hybrid');
-  const [vrsScope, setVrsScope] = useState('global');
-  useEffect(() => {
-    const scopeMap = { global: '全球总榜 Top 50', europe: '欧洲赛区 Top 30', americas: '美洲赛区 Top 20', asia: '亚洲赛区 Top 20', majors: '2026 两届 Major 官方直邀名单', oct05: '10月5日 Valve 月度原榜' };
-    const label = pageMode === 'validation' ? '历年预测结果与官方榜单对照' : year === '2026'
-      ? (viewMode === 'vrs' ? `Valve 全球战队官方积分榜 · ${scopeMap[vrsScope] || '全球总榜'}` : '2026 选手年度积分追踪')
-      : `${year} 赛季预测排名与官方 Top 20 对照`;
-    setUiContext?.(prev => ({ ...prev, rankingsLabel: label }));
-  }, [year, pageMode, viewMode, vrsScope]);
-  const r = bundle.report;
-  const hybridRows = r.hybrid_rankings || r.rankings || [];
-  const ablation = r.ablation || [];
-  const l1BaseRow = ablation.find(a => a.method_id === 'layer1_honor_baseline');
-  const multiHoldouts = r.multi_year_holdouts || [];
-  const live2026 = r.live_2026_tracker || [];
-  const vrsData = bundle?.sources?.valve_vrs || {};
-  const vrs2026 = vrsData.global_top50_2026 || [];
-  const vrsOct05 = vrsData.global_top50_2026_oct05 || [];
-  const vrsRegions = vrsData.regions_2026 || {};
-  const vrsMajors = vrsData.major_invitations_2026 || {};
-  const activeVrsRows = vrsScope === 'europe' ? (vrsRegions.europe || []) : vrsScope === 'americas' ? (vrsRegions.americas || []) : vrsScope === 'asia' ? (vrsRegions.asia || []) : vrsScope === 'oct05' ? vrsOct05 : vrs2026;
-  const isRegionalVrs = vrsScope === 'europe' || vrsScope === 'americas' || vrsScope === 'asia';
   return (
-    <>
-      <Heading title="年度排名预测：大赛荣誉与强敌表现综合榜" subtitle="汇总 2013–2025 历年 HLTV 官方 Top 20 榜单与 2026 赛季最新积分追踪。" />
-      <div className="rankings-mode-deck" role="navigation" aria-label="年度排名视图切换">
-        <div className="rankings-mode-tabs">
-          <button
-            type="button"
-            className={'rankings-mode-pill ' + (pageMode === 'seasons' ? 'active' : '')}
-            onClick={() => setPageMode('seasons')}
-          >
-            <span>历年榜单与 2026 实时追踪</span>
-            <small>2012–2026 赛季档案</small>
-          </button>
-          <button
-            type="button"
-            className={'rankings-mode-pill ' + (pageMode === 'validation' ? 'active' : '')}
-            onClick={() => setPageMode('validation')}
-          >
-            <span>综合评分与官方对照分析</span>
-            <small>{l1BaseRow?.top20_hits ?? r.metrics.top20_hits}/20 吻合 · 7 季验证</small>
-          </button>
-        </div>
-        {pageMode === 'seasons' ? (
-          <Scope showMetric={false} />
-        ) : (
-          <div className="scope-bar rankings-validation-meta">
-            <span>验证范围：2019–2025 连续 7 个官方评选赛季 · 2025 候选样本池 {r.test_candidates || 352} 位职业选手</span>
-            <div className="actions" style={{ margin: 0 }}>
-              <Save title="年度排名综合评分与官方对照验证报告" payload={{ type: 'rankings', year: '2025', result: r }} />
-              <button type="button" className="btn" onClick={() => exportFile('年度排名报告.json', r)}>导出榜单数据 <Download size={17} /></button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {pageMode === 'validation' ? (
-        <section className="paper">
-          <h2>综合评分体系与 HLTV 官方榜单对照验证（2019–2025 实证复盘）</h2>
-          <Note>通过对比“大赛荣誉得分 + 强敌表现加分”综合评分与历年 HLTV 官方最终名次，检验评分模型在入围名单、前五顺位及不同评选方案下的实际准确度，并拆解每位选手最主要的加减分依据。</Note>
-          <div className="profile-stats">
-            <div>
-              <span>Top 20 入围吻合度（2025 终榜）</span>
-              <strong>{l1BaseRow?.top20_hits ?? r.metrics.top20_hits} / 20 位入围一致</strong>
-              <small>在 {r.test_candidates || 352} 位候选选手中精准命中 19 位官方 Top 20 成员</small>
-            </div>
-            <div>
-              <span>前五名顺位吻合度</span>
-              <strong>{r.hybrid_metrics?.top5_hits ?? 5} / 5 位顺位完全一致</strong>
-              <small>#1 ZywOo、#2 donk、#3 ropz、#4 m0NESY、#5 sh1ro 全部吻合</small>
-            </div>
-            <div>
-              <span>跨赛季预测准确度（2019–2025）</span>
-              <strong>平均偏差约 {f(r.hybrid_metrics?.rank_mae ?? 3.50, 1)} 个名次</strong>
-              <small>连续 7 个赛季回测验证，显著优于单一面板或纯荣誉排序</small>
-            </div>
-          </div>
-          <div className="actions">
-            <button type="button" className={'btn ' + (valTab === 'hybrid' ? 'primary' : '')} onClick={() => setValTab('hybrid')}>2025 综合排名与加减分解析 ({hybridRows.slice(0, 30).length})</button>
-            <button type="button" className={'btn ' + (valTab === 'ablation' ? 'primary' : '')} onClick={() => setValTab('ablation')}>不同评选方式准确度对比 ({ablation.length})</button>
-            <button type="button" className={'btn ' + (valTab === 'multiyear' ? 'primary' : '')} onClick={() => setValTab('multiyear')}>2019–2025 历年预测准确度 ({multiHoldouts.length})</button>
-            <button type="button" className={'btn ' + (valTab === 'v1' ? 'primary' : '')} onClick={() => setValTab('v1')}>基础数据排行参考 ({r.rankings.length})</button>
-          </div>
-          {valTab === 'ablation' && (
-            <Table
-              headers={['评选方式', '计分构成', 'Top 20 吻合数', '平均名次偏差', '特点说明']}
-              rows={ablation.map(a => {
-                const info = ABLATION_DISPLAY[a.method_id] || { name: a.name, rule: a.formula, note: a.note };
-                return [<b>{info.name}</b>, info.rule, `${a.top20_hits} / 20`, `约 ${f(a.rank_mae, 1)} 名`, info.note];
-              })}
-            />
-          )}
-          {valTab === 'multiyear' && (
-            <Table
-              headers={['评选赛季', '候选选手人数', '仅按荣誉命中数', '综合评分 Top 20 命中', '前五名顺位命中', '平均名次偏差']}
-              rows={multiHoldouts.map(h => [
-                `${h.test_year} 赛季`,
-                `${h.test_candidates} 人`,
-                `${h.l1_top20_hits} / 20`,
-                `${Math.max(h.rf_top20_hits, h.ridge_top20_hits)} / 20`,
-                `${h.rf_top5_hits} / 5`,
-                `约 ${f(h.rf_rank_mae, 1)} 名`
-              ])}
-            />
-          )}
-          {valTab === 'hybrid' && (
-            <Table
-              headers={['综合排名', '官方名次', '选手', '大赛荣誉得分', '强敌表现加分', '年度综合总分', '强敌加分名次提升', '赛季 MVP / EVP', '核心加减分亮点']}
-              rows={hybridRows.slice(0, 30).map(p => {
-                const attrs = p.feature_attributions_rf || p.feature_attributions || [];
-                const resVal = p.layer2_residual_rf;
-                return [
-                  '#' + p.hybrid_rank,
-                  p.official_rank ? '#' + p.official_rank : '未入榜',
-                  <Link className="text-link" to={'/players/' + route(p.id)}>{p.name}</Link>,
-                  f(p.layer1_honor_score),
-                  fsigned(resVal),
-                  f(p.hybrid_score),
-                  p.residual_rank_shift === 0 ? '持平' : (p.residual_rank_shift > 0 ? `↑${p.residual_rank_shift}` : `↓${Math.abs(p.residual_rank_shift)}`),
-                  p.official_verified_mvp !== p.mvp ? `${p.official_verified_mvp} MVP / ${p.evp} EVP` : `${p.mvp} MVP / ${p.evp} EVP`,
-                  attrs.slice(0, 2).map(fa => `${formatAttrLabel(fa.label)}（${fa.direction}${Math.abs(fa.impact).toFixed(2)}）`).join('；') || '—'
-                ];
-              })}
-            />
-          )}
-          {valTab === 'v1' && (
-            <Table
-              headers={['参考名次', '选手', '官方最终名次', '基础综合分', '参赛地图数']}
-              rows={r.rankings.map(p => ['#' + p.predicted_rank, <Link className="text-link" to={'/players/' + route(p.id)}>{p.name}</Link>, p.official_rank ? '#' + p.official_rank : '未入榜', f(p.score), p.maps])}
-            />
-          )}
-        </section>
-      ) : !season ? <Empty /> : year === '2026' ? (
-        <section className="paper">
-          <h2>2026 赛季年度排名实时追踪与 Valve 全球战队积分榜（截至 2026 年 11 月 1 日最新排名）</h2>
-          <Note>2026 官方年终 Top 20 尚未揭晓。当前选手榜综合 IEM 科隆 Major（MVP m0NESY）、EPL S24、电竞世界杯等 19 站已完赛重点赛事的荣誉与对阵强队表现实时计算；Valve 全球及欧洲、美洲、亚洲三大赛区战队积分榜已更新至 2026 年 11 月 1 日（PGL 新加坡 Major 邀请截止前夕）最新实时排名，并保留 10 月 5 日月度定榜供对照。</Note>
-          <div className="actions">
-            <button type="button" className={'btn ' + (viewMode === 'hybrid' ? 'primary' : '')} onClick={() => setViewMode('hybrid')}>2026 选手年度积分追踪 ({live2026.length})</button>
-            <button type="button" className={'btn ' + (viewMode === 'vrs' ? 'primary' : '')} onClick={() => setViewMode('vrs')}>Valve 全球战队官方积分榜 ({vrs2026.length})</button>
-          </div>
-          {viewMode === 'vrs' ? (
-            <>
-              <div className="formula-banner">
-                <div>
-                  <div className="formula-title">Valve 官方全球战队积分（VRS）计分规则与 Major 直邀机制</div>
-                  <strong>最终官方积分 = 初始基础分 (400–2000) + 直接交手修正分 (H2H)</strong>
-                  <p>初始基础分由<b>对战悬赏分</b>（近半年最高 10 笔赛事奖金）、<b>赢取悬赏分</b>（近半年击败高奖金强敌的 10 场最佳胜利）、<b>交手广度</b>（所击败对手的获胜覆盖广度）与<b>线下赛胜场</b>（近半年 10 场最佳线下胜利）四项因子均值折算。自 2025–2026 赛季起，Major 全面取消 RMR 预选赛，全部 32 支参赛队伍直接按欧、美、亚三大赛区 VRS 排名发放 Stage 3 / Stage 2 / Stage 1 直邀资格，并以全球 VRS 排名确定瑞士轮种子顺位。</p>
-                </div>
-                <div className="tier-badges">
-                  <span>欧洲赛区：<b>18 席（6+6+6）</b></span>
-                  <span>美洲赛区：<b>9 席（2+1+6）</b></span>
-                  <span>亚洲赛区：<b>5 席（0+1+4）</b></span>
-                  <span>最新同步：<b>{vrsData.snapshot_date || '2026-11-01'}</b></span>
-                </div>
-              </div>
-              <div className="profile-stats">
-                <div>
-                  <span>最新全球榜首（2026-11-01）</span>
-                  <strong>#1 MOUZ · 1959.0 分</strong>
-                  <small>初始分 1967.5 · 交手修正 -8.5 · 较上月 ↑3 名</small>
-                </div>
-                <div>
-                  <span>欧美赛区领跑战队</span>
-                  <strong>欧洲 #1 MOUZ · 美洲 #1 FURIA</strong>
-                  <small>Vitality（1920.0）与 FURIA（1910.5）分列全球二三位</small>
-                </div>
-                <div>
-                  <span>亚洲赛区头名与直邀线</span>
-                  <strong>亚洲 #1 The MongolZ · 1553.0 分</strong>
-                  <small>BC.Game、FlyQuest、TYLOO、Lynn Vision 分列二至五位</small>
-                </div>
-              </div>
-              <div className="actions">
-                <button type="button" className={'btn ' + (vrsScope === 'global' ? 'primary' : '')} onClick={() => setVrsScope('global')}>全球总榜 Top 50 ({vrs2026.length})</button>
-                <button type="button" className={'btn ' + (vrsScope === 'europe' ? 'primary' : '')} onClick={() => setVrsScope('europe')}>欧洲赛区 Top 30 ({(vrsRegions.europe || []).length})</button>
-                <button type="button" className={'btn ' + (vrsScope === 'americas' ? 'primary' : '')} onClick={() => setVrsScope('americas')}>美洲赛区 Top 20 ({(vrsRegions.americas || []).length})</button>
-                <button type="button" className={'btn ' + (vrsScope === 'asia' ? 'primary' : '')} onClick={() => setVrsScope('asia')}>亚洲赛区 Top 20 ({(vrsRegions.asia || []).length})</button>
-                <button type="button" className={'btn ' + (vrsScope === 'majors' ? 'primary' : '')} onClick={() => setVrsScope('majors')}>2026 两届 Major 官方直邀名单 (64)</button>
-                {vrsOct05.length > 0 && (
-                  <button type="button" className={'btn ' + (vrsScope === 'oct05' ? 'primary' : '')} onClick={() => setVrsScope('oct05')}>10月5日 Valve 月度原榜 ({vrsOct05.length})</button>
-                )}
-              </div>
-              {vrsScope === 'majors' ? (
-                <>
-                  <h3>{vrsMajors.singapore_major?.name || 'PGL Major Singapore 2026（冬季 Major）'} · 32 支赛区直邀席位一览</h3>
-                  {vrsMajors.singapore_major?.late_october_note && <Note>{vrsMajors.singapore_major.late_october_note}</Note>}
-                  <Table
-                    topScroll
-                    headers={['赛区与顺位', '受邀阶段', '战队', '全球排名', '官方积分', '初始分 / 交手修正', '主力五人阵容', '对战悬赏 / 赢取悬赏', '交手广度 / 线下胜场', '半年战绩 / 折算奖金', '官方明细']}
-                    rows={(vrsMajors.singapore_major?.teams || []).map(t => [
-                      `${t.region_zh} #${t.regional_rank}`,
-                      <b>{t.major_stage}</b>,
-                      <b>{t.team}</b>,
-                      '#' + t.global_rank,
-                      f(t.points, 1),
-                      t.starting_rank_value != null ? `${f(t.starting_rank_value, 1)} (${t.h2h_adjustments >= 0 ? '+' : ''}${f(t.h2h_adjustments, 1)})` : '—',
-                      t.roster,
-                      `${t.bounty_offered} / ${t.bounty_collected}`,
-                      `${t.opponent_network} / ${t.lan_wins}`,
-                      `${t.record_summary} · ${t.scaled_winnings}`,
-                      t.source_url ? <a className="text-link" href={t.source_url} target="_blank" rel="noreferrer">查看明细 ↗</a> : '—'
-                    ])}
-                  />
-                  <h3>{vrsMajors.cologne_major?.name || 'IEM Cologne Major 2026（夏季 Major）'} · 32 支官方锁定受邀战队（2026-04-06）</h3>
-                  <Table
-                    topScroll
-                    headers={['赛区与顺位', '受邀阶段', '战队', '锁定积分', '主力五人阵容', '邀请截止日期']}
-                    rows={(vrsMajors.cologne_major?.teams || []).map(t => [
-                      `${t.region_zh} #${t.regional_rank}`,
-                      <b>{t.stage}</b>,
-                      <b>{t.team}</b>,
-                      t.points,
-                      t.roster,
-                      t.cutoff_date
-                    ])}
-                  />
-                </>
-              ) : (
-                <Table
-                  topScroll
-                  headers={[
-                    isRegionalVrs ? '赛区名次' : '世界排名',
-                    isRegionalVrs ? '全球排名' : '赛区排名',
-                    '月度升降',
-                    '官方积分',
-                    '初始分 / 交手修正',
-                    '战队',
-                    '主力五人阵容',
-                    '对战悬赏分',
-                    '赢取悬赏分',
-                    '交手广度',
-                    '线下赛胜场',
-                    '半年战绩 / 折算奖金',
-                    '新加坡 Major 席位',
-                    '官方明细'
-                  ]}
-                  rows={renderVrsRows(activeVrsRows, isRegionalVrs, true)}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <div className="formula-banner">
-                <div>
-                  <div className="formula-title">年度综合评分构成说明</div>
-                  <strong>年度综合总分 = 大赛荣誉得分 + 强敌与大赛表现加分</strong>
-                  <p>先按赛事含金量（Major、超级精英赛、精英赛、大型赛事）汇总战队名次与个人 MVP / EVP 荣誉，再结合对阵世界前十强队发挥、顶级大赛硬仗表现与参赛场次给出最终排名。</p>
-                </div>
-                <div className="tier-badges">
-                  {r.tier_weights && Object.entries(r.tier_weights).map(([t, w]) => <span key={t}>{t}：<b>重要度 {Number(w).toFixed(2)}</b></span>)}
-                </div>
-              </div>
-              <Table
-                headers={['当前排名', '选手', '参赛地图数', '赛季 Rating', '已获 MVP / EVP', '大赛荣誉得分', '强敌表现加分', '年度综合总分']}
-                rows={live2026.map(p => [
-                  '#' + p.hybrid_rank,
-                  <Link className="text-link" to={'/players/' + route(p.id)}>{p.name}</Link>,
-                  p.maps, f(p.rating_estimate), `${p.mvp} MVP / ${p.evp} EVP`, f(p.layer1_honor_score), fsigned(p.layer2_residual_rf), f(p.hybrid_score)
-                ])}
-              />
-            </>
-          )}
-        </section>
-      ) : (
-        <section className="paper">
-          <Note>{year} 赛季 HLTV 官方年度 Top 20 榜单与核心赛场数据一览。</Note>
-          <Official />
-        </section>
-      )}
-    </>
-  );
-}
-function Official() {
-  const { season, year, bundle } = useResearch();
-  const t20Hist = bundle?.sources?.top20_history?.[year] || [];
-  const ranked = [...season.players].filter(p => p.official_rank).sort((a, b) => a.official_rank - b.official_rank);
-  return (
-    <>
-      <h2>{year} 赛季 HLTV 年度 Top 20 官方榜单与赛场表现</h2>
-      {ranked.length === 0 ? (
-        <Note>{year === '2012' ? '2012 年 HLTV 未举办年度 Top 20 评选（自 2013 年起正式恢复 CS:GO 年度 Top 20）。' : '该赛季暂无年度 Top 20 官方终榜。'}</Note>
-      ) : (
-        <Table
-          headers={['官方名次', '选手', '当年效力战队', '参赛地图数', '赛季 Rating', '大赛 / Major Rating', 'MVP / EVP', '官方评选报道']}
-          rows={ranked.map(p => {
-            const hItem = t20Hist.find(x => x.rank === p.official_rank) || {};
-            const bigR = hItem.big_events_rating || p.multi_tier_benchmarks?.santtu_big_events?.big_rating || p.multi_tier_benchmarks?.markzhdan_76?.big_events_rating;
-            const majR = hItem.major_rating || p.multi_tier_benchmarks?.santtu_majors?.major_rating || p.multi_tier_benchmarks?.markzhdan_76?.major_rating;
-            return [
-              '#' + p.official_rank,
-              <Link className="text-link" to={'/players/' + route(p.id)}>{p.name}</Link>,
-              hItem.team || p.events[0]?.team || '—',
-              p.maps,
-              f(p.rating_estimate),
-              bigR || majR ? `${f(bigR)} / ${f(majR)}` : '—',
-              `${p.mvp} MVP / ${p.evp} EVP`,
-              hItem.article_url ? <a className="text-link" href={hItem.article_url} target="_blank" rel="noreferrer">查看报道 ↗</a> : '—'
-            ];
-          })}
-        />
-      )}
-      <p>注：汇总历年 HLTV 官方 Top 20 最终名次、所获荣誉及当季核心赛事表现。</p>
-      {(bundle?.sources?.valve_vrs?.by_year?.[year] || []).length > 0 && (
-        <>
-          <h3>{year} 赛季 Valve 全球战队官方年终积分榜（截至 {bundle.sources.valve_vrs.by_year[year][0]?.snapshot_date}）</h3>
-          <Table
-            topScroll
-            headers={['世界排名', '赛区排名', '月度升降', '官方积分', '初始分 / 交手修正', '战队', '主力五人阵容', '对战悬赏分', '赢取悬赏分', '交手广度', '线下赛胜场', '半年战绩 / 折算奖金', '官方明细']}
-            rows={renderVrsRows(bundle.sources.valve_vrs.by_year[year], false, false)}
-          />
-        </>
-      )}
-    </>
+    <RankingsPage
+      context={useResearch()}
+      ui={{ Heading, Note, Empty, Scope, Table, Save, Link, route, exportFile, f, fsigned, formatAttrLabel }}
+    />
   );
 }
 
@@ -2220,11 +1904,11 @@ function Players() {
                   {p.name}{p.identity_status === 'ambiguous_name_split' ? `（${teamName}）` : ''}
                 </Link>,
                 teamName,
-                p.events.length,
+                p.event_count ?? p.events.length,
                 p.maps,
                 f(p.rating_estimate),
                 p.side_splits?.ct_side ? `CT ${f(p.side_splits.ct_side.rating)} / T ${f(p.side_splits.t_side?.rating)}` : '—',
-                rp?.role_short || rp?.role_name || formatRoleLabel(p.playstyle_measured?.role_overall),
+                rp?.role_short || rp?.role_name || p.role_short || formatRoleLabel(p.playstyle_measured?.role_overall),
                 `${p.mvp} / ${p.evp}`
               ];
             }}
@@ -2250,7 +1934,7 @@ function PlayerDetail({ id }) {
             <div><span>参赛总地图数</span><strong>{p.maps} 图</strong></div>
             <div><span>{p.weighted_honor_score != null ? '年度排名 / MVP / EVP / 荣誉积分' : '年度排名 / MVP / EVP'}</span><strong>{p.official_rank ? '#' + p.official_rank : '未入榜'} / {p.mvp} / {p.evp}{p.weighted_honor_score != null ? ` / ${f(p.weighted_honor_score)}分` : ''}</strong></div>
           </div>
-          <Note>本赛季共收录 {p.events.length} 站重点赛事（累计 {p.maps} 张比赛地图），主力效力战队为 {p.team || p.events[0]?.team || p.career_profile?.current_team || '—'}。赛季综合 Rating 按各站参赛地图数加权计算。</Note>
+          <Note>本赛季共收录 {p.event_count ?? p.events.length} 站重点赛事（累计 {p.maps} 张比赛地图），主力效力战队为 {p.team || p.events?.[0]?.team || p.career_profile?.current_team || '—'}。赛季综合 Rating 按各站参赛地图数加权计算。</Note>
           {ver && (
             <div className="info-card">
               <h4>年度荣誉与评选看点</h4>
@@ -2446,7 +2130,7 @@ function Events({ q, setQ }) {
                 <div>
                   {searching && <span className="event-season">{eventYear} 赛季</span>}
                   <h2>{e.name}</h2>
-                  <p>{e.tier} · {e.players.length} 位参赛选手记录 · {e.period_start ? `${e.period_start} 至 ${e.period_end}` : `${eventYear} 赛季重点赛事`}{e.prize_pool ? ` · 总奖金 ${e.prize_pool}` : ''}</p>
+                  <p>{e.tier} · {e.player_count ?? e.players.length} 位参赛选手记录 · {e.period_start ? `${e.period_start} 至 ${e.period_end}` : `${eventYear} 赛季重点赛事`}{e.prize_pool ? ` · 总奖金 ${e.prize_pool}` : ''}</p>
                 </div>
                 <ArrowRight size={22} weight="bold" />
               </Link>
@@ -2475,7 +2159,7 @@ function EventDetail({ id, requestedYear }) {
       <Scope showMetric={false} />
       {!e ? <Empty /> : (
         <section className="paper">
-          <h2>{e.tier} · 共收录 {e.players.length} 位参赛选手表现</h2>
+          <h2>{e.tier} · 共收录 {e.player_count ?? e.players.length} 位参赛选手表现</h2>
           <Note>以下为本站赛事各位参赛选手的全场综合技术统计、所属战队最终名次及个人 MVP / EVP 荣誉记录。</Note>
           <EventRows rows={e.players} players />
         </section>
@@ -2485,123 +2169,11 @@ function EventDetail({ id, requestedYear }) {
 }
 
 function Library() {
-  const { bundle } = useResearch();
-  const a = bundle.coverage;
-  const registry = a?.verified_datasets_registry || bundle?.sources?.verified_datasets_registry || [];
-  const featureCards = [
-    {
-      title: '历年赛事与年度 Top 20 档案（2012–2026）',
-      desc: '汇集 15 个赛季共 38,895 条分站赛事选手表现（6,943 人次选手档案，每年 447–467 人）、2013–2025 连续 13 年 HLTV 官方 Top 20 榜单、24 届 Major 冠亚军记录及 Valve 全球战队积分。'
-    },
-    {
-      title: '强敌交手、攻防阵营与比赛地图池',
-      desc: '涵盖全赛季 6,943 人次职业选手在 13 张主流比赛地图及防守方（CT）/ 进攻方（T）的细分表现，并提供对阵世界前五至前五十强队的交手统计。'
-    },
-    {
-      title: '场上位置分工与比赛录像细节',
-      desc: '结合职业比赛中的首次交火时间、首杀尝试、残局存活、5 秒内队友补枪配合与道具支援表现，梳理主狙、突破、自由人与辅助四类赛场定位。'
-    },
-    {
-      title: '官方评分机制与赛事含金量说明',
-      desc: '整理 HLTV Rating 3.0 评分看点、赛事级别划分（Major / 超级精英赛 / 精英赛 / 大型赛事）以及 Valve 全球战队排名规则。'
-    }
-  ];
-  return (
-    <>
-      <Heading title="资料与评选说明：数据覆盖范围与评分规则" subtitle="了解本站收录的 2012–2026 赛季赛事范围、现役地图攻防参考、评分规则与公开资料来源。" />
-      <section className="paper">
-        <h2>收录范围与更新说明</h2>
-        <p>本站汇集 2012–2026 共 15 个赛季的职业赛事选手数据、历年 HLTV 官方 Top 20 荣誉档案、24 届 Major 决赛记录与 Valve 官方战队积分。由于 2026 赛季仍在进行中，全年赛程与年终榜单尚不完整，各项统计将随重点赛事完赛持续更新（最近同步日期：{bundle.data.meta.retrieved_at}）。</p>
-        <h3>四大核心资料板块</h3>
-        <div className="rules-grid">
-          {featureCards.map((item, idx) => (
-            <article key={idx} className="rule-card">
-              <h4>{item.title}</h4>
-              <p>{item.desc}</p>
-            </article>
-          ))}
-        </div>
-        {bundle?.sources?.telemetry_2026 && (
-          <>
-            <h3>2026 赛季现役比赛地图攻防胜率与节奏参考</h3>
-            <Table
-              headers={['比赛地图', '统计回合数', '平均回合时长', '防守方(CT)胜率', '进攻方(T)胜率', 'C4 安放率', '平均首杀发生时间', '回合均狙击击杀', '回合均补枪击杀']}
-              rows={(bundle.sources.telemetry_2026.opencs2_map_benchmarks || []).map(m => {
-                const rawMap = String(m.map_name || '').replace(/^de_/i, '');
-                const cleanMap = rawMap.toLowerCase() === 'dust2' ? 'Dust2' : (rawMap ? rawMap[0].toUpperCase() + rawMap.slice(1) : '—');
-                return [
-                  <b>{cleanMap}</b>, m.rounds, `${m.avg_duration_s} 秒`, `${m.ct_win_pct}%`, `${m.t_win_pct}%`, `${m.plant_rate_pct}%`, `${m.avg_opening_kill_s} 秒`, m.avg_awp_kills_per_round, m.avg_trade_kills_per_round
-                ];
-              })}
-            />
-          </>
-        )}
-        <h3>2012–2026 历年收录赛事与选手规模一览</h3>
-        <Table
-          headers={['赛季年份', '收录重点赛事', '选手参赛记录', '涵盖选手人数', '官方 Top 20 名单', '强敌交手记录覆盖']}
-          rows={Object.entries(a.seasons).map(([y, s]) => [
-            `${y} 赛季`,
-            `${s.events} 站`,
-            `${s.rows} 条`,
-            `${s.players} 人`,
-            y === '2026' ? '赛季进行中' : ((s.official_ranked_players ?? 0) ? `${s.official_ranked_players} 人` : '未设官方榜'),
-            `${s.opponent_players} 人`
-          ])}
-        />
-        <h3>评分与排名规则说明</h3>
-        <p><b>赛季综合 Rating</b>：将选手在当季各站重点赛事中的 Rating 按实际参赛地图数加权计算，直观反映全年稳定发挥水平；对阵世界前五至前五十强队的表现在选手档案中单独列出。</p>
-        <p><b>场上位置对比参考</b>：由于主狙手、突破手、残局自由人与辅助位在场上的职责不同，系统结合交火时间、首杀尝试、残局存活、补枪配合与道具支援表现划分位置，方便在相同位置下公平对比选手贡献。</p>
-        <p><b>年度排名综合评估</b>：综合考量不同级别赛事（Major、超级精英赛、精英赛、大型赛事）的团队名次与个人 MVP / EVP 荣誉，并结合对阵世界前十强队发挥与大赛出场场次给出年度综合排名参考。</p>
-        {registry.length > 0 && (
-          <>
-            <h3>公开赛事资料与历史档案来源</h3>
-            <Table
-              headers={['资料内容说明', '所属板块', '涵盖年份', '收录记录数', '来源链接']}
-              rows={registry.map(d => {
-                const mapped = DATASET_DISPLAY_MAP[d.id] || [d.name, '赛事资料'];
-                return [
-                  <b>{mapped[0]}</b>,
-                  mapped[1],
-                  d.years,
-                  Number(d.rows).toLocaleString('en-US') + ' 条',
-                  <a className="text-link" href={d.url} target="_blank" rel="noreferrer">查看公开来源 ↗</a>
-                ];
-              })}
-            />
-          </>
-        )}
-        <button className="btn" onClick={() => exportFile('赛事资料概览.json', a)}>导出资料概览 <Download size={17} /></button>
-      </section>
-    </>
-  );
+  return <LibraryPage context={useResearch()} ui={{ Heading, Table, exportFile }} />;
 }
 
 function Research() {
-  const { bundle, restore } = useResearch();
-  return (
-    <>
-      <Heading title="我的研究记录" subtitle="集中管理您保存的选手对比、言论求证、年度预测与 If 线推演记录，随时一键恢复继续查看。" />
-      <p>您保存的分析记录会自动同步，刷新页面后仍可随时回看或继续推演。</p>
-      {!bundle.records.length ? <Empty>可先前往选手对比、言论求证、年度预测或 If 线推演页面保存您感兴趣的分析结果。</Empty> : (
-        <div className="research-list">
-          {bundle.records.map(r => (
-            <article key={r.id}>
-              <BookOpen size={24} weight="light" color="#9e3b22" />
-              <div className="research-copy">
-                <h3>{r.title}</h3>
-                <small>类型：{r.payload.type} · 赛季：{r.payload.year} · 保存时间：{new Date(r.created).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</small>
-                <details><summary>查看保存的详细数据</summary><pre>{JSON.stringify(r.payload, null, 2)}</pre></details>
-              </div>
-              <div className="research-actions">
-                <button className="btn primary" onClick={() => restore(r)}>继续研究</button>
-                <button className="btn" onClick={() => exportFile('研究记录.json', r)}>导出</button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-    </>
-  );
+  return <ResearchPage context={useResearch()} ui={{ Heading, Empty, exportFile }} />;
 }
 
 export default function ConnectedApp() {
@@ -2638,17 +2210,39 @@ export default function ConnectedApp() {
     setError('');
     try {
       const fast = await api('bootstrap', null, undefined, { 'X-Bootstrap-Mode': 'fast', 'X-Bootstrap-Year': year });
-      setBundle(fast);
-      if (fast?._partial) {
-        api('bootstrap').then(full => {
-          setBundle(prev => ({ ...full, records: prev?.records?.length ? prev.records : full.records }));
-        }).catch(() => {});
-      }
+      setBundle(hydrateBundle(fast));
     } catch (e) {
       setError(e.message);
     }
   }
   useEffect(() => { init(); return () => { clearTimeout(noticeTimer.current); clearTimeout(surgeTimer.current); }; }, []);
+  useEffect(() => {
+    const currentSeason = bundle?.data?.seasons?.[year];
+    if (!currentSeason || !currentSeason._partial_season) return;
+    const c = new AbortController();
+    (import.meta.env?.VITE_STATIC_DATA_URL
+      ? fetch(`${import.meta.env.VITE_STATIC_DATA_URL.replace(/\/$/, '')}/seasons/${encodeURIComponent(year)}.json`, { signal: c.signal }).then(r => r.json())
+      : api('season?year=' + encodeURIComponent(year), null, c.signal))
+      .then(res => {
+        if (!res?.season) return;
+        const hydrated = hydrateSeason(res.season);
+        setBundle(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            data: {
+              ...prev.data,
+              seasons: { ...prev.data.seasons, [year]: hydrated }
+            },
+            roles: res.role_season && prev.roles?.seasons
+              ? { ...prev.roles, seasons: { ...prev.roles.seasons, [year]: res.role_season } }
+              : prev.roles
+          };
+        });
+      })
+      .catch(() => {});
+    return () => c.abort();
+  }, [year, bundle?.data?.seasons?.[year]?._partial_season]);
   useEffect(() => {
     function h() { setPath(location.hash.slice(1) || '/'); setMenu(false); setEvidence(null); triggerWaterSurge(); window.scrollTo(0, 0); }
     window.addEventListener('hashchange', h);
@@ -2761,7 +2355,7 @@ export default function ConnectedApp() {
               <p role="alert" className="error">{error}</p>
               <button className="btn" onClick={init}>重新连接</button>
             </section>
-          ) : bundle ? page : <p role="status">正在读取真实数据、模型报告与研究记录…</p>}
+          ) : bundle ? <Suspense fallback={<section className="paper"><p role="status">正在加载页面模块…</p></section>}>{page}</Suspense> : <p role="status">正在读取真实数据、模型报告与研究记录…</p>}
         </main>
         <footer className="site-footer">
           <Link to="/" className="footer-brand">SwingAudit · CS2 选手观察室<span>汇集历年职业赛事表现、选手场上位置与年度荣誉的 CS2 赛事数据分析平台</span></Link>

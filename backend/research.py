@@ -10,17 +10,19 @@ import uuid
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
-import openpyxl
 
+from data_store import load_runtime_data
 from role_aligner import align_players, load_role_report
 from knowledge import load_event_weights, load_rules, load_ontology, search_rules
-from train_model import fit_and_predict_hybrid
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://github.com/bootsh-zvuat/IFTV-TOP20'
 
 def load_data():
-    return json.loads((ROOT / 'data/historical.json').read_text(encoding='utf-8'))
+    p = ROOT / 'data/historical.json'
+    if p.is_file():
+        return json.loads(p.read_text(encoding='utf-8'))
+    return load_runtime_data()
 
 def load_integrated_sources():
     p_src = ROOT / 'data/integrated_sources.json'
@@ -131,7 +133,7 @@ def statistic(p, metric):
         return {'value': None, 'maps': None, 'scope': '当前赛事范围内暂无比赛记录', 'evidence': []}
     return {'value': None, 'maps': None, 'scope': '当前统计范围内暂无比赛记录', 'evidence': []}
 
-def compare(data, body):
+def compare(data, body, role_report=None):
     s = season(data, body.get('year'))
     ids = body.get('players', [])
     if len(ids) != 2 or ids[0] == ids[1]:
@@ -143,7 +145,7 @@ def compare(data, body):
     stats = [statistic(p, metric) for p in players]
     valid = all(x['value'] is not None for x in stats)
     year_str = str(body['year'])
-    role_alignment = align_players(year_str, ids)
+    role_alignment = align_players(year_str, ids, role_report=role_report)
     weights_cfg = load_event_weights()
     verifications = weights_cfg.get('official_verifications', {}).get(year_str, {})
     return {
@@ -172,13 +174,19 @@ def compare(data, body):
     }
 
 def scenarios(data, body):
-    from future_scenarios import simulate_future
-    if not isinstance(body, dict) or body.get('mode') != 'future_events':
-        raise ValueError('旧版历史赛事改写已停用，请重新设置未来赛事、参赛表现与 MVP。')
-    return simulate_future(data, body)
+    from future_scenarios import simulate_future, simulate_season_replay
+    if not isinstance(body, dict):
+        raise ValueError('推演请求格式不正确。')
+    mode = body.get('mode')
+    if mode == 'season_replay':
+        return simulate_season_replay(data, body)
+    if mode == 'future_events':
+        return simulate_future(data, body)
+    raise ValueError('旧版历史赛事改写已停用，请使用 2026 全赛事复盘推演（season_replay）。')
 
 
 def audit(data):
+    import openpyxl
     manifest = json.loads((ROOT / 'data/source-audit/iftv/manifest.json').read_text(encoding='utf-8'))
     files = []
     seasons = {}
@@ -303,7 +311,7 @@ def audit(data):
         }
     }
     report['gaps'] = [
-        '2026 官方年终 Top 20 榜单尚未公布（当前展示截至 2026-10 已完赛实测与 Valve VRS 全球战队积分）。',
+        '2026 官方年终 Top 20 榜单将于 2026-12-23 起揭晓（当前已同步 2026 全年 24 站完赛实测至 2026-12-13 PGL Major Singapore 收官与 Valve VRS 2026-12-07 官方战队积分；新加坡 Major 官方 EVP 截至 2026-12-17 尚未公布，暂仅计入官方 MVP molodoy）。',
         'IFTV 2024–2025 原始分站 Excel 缺精确日期与原始权重列（已通过 Valve VRS、One-Studio、Ageha6912 及 L1 权重表交叉补全）。',
         'Jamie-Packer 真实 Demo 角色特征覆盖 306 名职业选手，其余历史选手采用 HLTV 投掷物/爆头/首杀实测面板与位置基线校准（均已显式标注 source_status）。',
         '已识别并隔离剔除 4 组外部缺陷数据源：devanshgupta0308（纯虚拟练习数据）、sergionefedov（含 15% 估算与错误 Major 标注）、kimetsuu（2026 失败回退合成值）、pr4nut（匿名脱敏数据）。'

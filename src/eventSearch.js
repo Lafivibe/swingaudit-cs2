@@ -9,7 +9,7 @@ export function buildEventIndex(seasons = {}) {
       year,
       searchText: normalize([
         year, event.name, event.name_zh, event.tier, event.city, event.location, event.venue,
-        ...(event.players || []).map(player => player.team)
+        ...(event.teams || (event.players || []).map(player => player.team))
       ].filter(Boolean).join(' '))
     })));
   return { events };

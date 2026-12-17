@@ -68,17 +68,43 @@ class CloudServerTests(unittest.TestCase):
             self.assertEqual(res.status, 200)
             self.assertEqual(res.read(), webp_bytes)
 
-        # 2. Gzipped /api/bootstrap
+        # 2. Gzipped /api/bootstrap (slimmed fast bootstrap < 1 MB gzip, < 8 MB raw)
         req_boot = urllib.request.Request(self.base + '/api/bootstrap', headers={'Accept-Encoding': 'gzip'})
         with urllib.request.urlopen(req_boot, timeout=15) as res:
             self.assertEqual(res.status, 200)
             self.assertEqual(res.headers.get('Content-Encoding'), 'gzip')
             compressed = res.read()
-            # Compressed bootstrap must be < 15 MB (vs ~87 MB raw)
-            self.assertLess(len(compressed), 15 * 1024 * 1024)
-            data = json.loads(gzip.decompress(compressed).decode('utf-8'))
+            self.assertLess(len(compressed), 1024 * 1024)
+            raw_bytes = gzip.decompress(compressed)
+            self.assertLess(len(raw_bytes), 8 * 1024 * 1024)
+            data = json.loads(raw_bytes.decode('utf-8'))
             self.assertIn('2025', data['data']['seasons'])
             self.assertIn('2026', data['data']['seasons'])
+            self.assertTrue(data['data']['seasons']['2025'].get('_partial_season'))
+            self.assertTrue(data['data']['seasons']['2026'].get('_hydrate_events'))
+
+        # 3. On-demand /api/season?year=2024
+        req_season = urllib.request.Request(self.base + '/api/season?year=2024', headers={'Accept-Encoding': 'gzip'})
+        with urllib.request.urlopen(req_season, timeout=10) as res:
+            self.assertEqual(res.status, 200)
+            self.assertEqual(res.headers.get('Content-Encoding'), 'gzip')
+            s_comp = res.read()
+            self.assertLess(len(s_comp), 600 * 1024)
+            s_data = json.loads(gzip.decompress(s_comp).decode('utf-8'))
+            self.assertEqual(s_data['year'], '2024')
+            self.assertTrue(s_data['season'].get('_hydrate_events'))
+            self.assertGreater(len(s_data['season']['players']), 300)
+
+        # 4. Dist font & bundle discipline check
+        assets_dir = cloud_server.STATIC_ROOT / 'assets'
+        woff_files = list(assets_dir.glob('*.woff'))
+        woff2_files = list(assets_dir.glob('*.woff2'))
+        self.assertEqual(len(woff_files), 0)
+        self.assertLessEqual(len(woff2_files), 4)
+        self.assertLess(sum(f.stat().st_size for f in woff2_files), 200 * 1024)
+        js_names = [f.name for f in assets_dir.glob('*.js')]
+        self.assertTrue(any(n.startswith('vendor-react-') for n in js_names))
+        self.assertTrue(any(n.startswith('vendor-markdown-') for n in js_names))
 
     def test_static_cache_refreshes_changed_files(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -154,6 +180,35 @@ class CloudServerTests(unittest.TestCase):
                 os.environ.pop('ROUND_LAB_API_KEY', None)
             else:
                 os.environ['ROUND_LAB_API_KEY'] = old_key
+
+    def test_season_events_and_season_replay_http_endpoints(self):
+        req_cat = urllib.request.Request(
+            self.base + '/api/season-events?year=2026',
+            headers={'Accept-Encoding': 'gzip'},
+        )
+        with urllib.request.urlopen(req_cat, timeout=15) as res:
+            self.assertEqual(res.status, 200)
+            raw = res.read()
+            if res.headers.get('Content-Encoding') == 'gzip':
+                raw = gzip.decompress(raw)
+            cat = json.loads(raw.decode('utf-8'))
+            self.assertEqual(cat['total_events'], 24)
+            self.assertEqual(len(cat['presets']), 4)
+
+        preset = cat['presets'][0]
+        body = json.dumps({'mode': 'season_replay', 'year': '2026', 'events': preset['events']}).encode('utf-8')
+        req_sim = urllib.request.Request(
+            self.base + '/api/scenarios',
+            data=body,
+            headers={'Content-Type': 'application/json'},
+            method='POST',
+        )
+        with urllib.request.urlopen(req_sim, timeout=20) as res:
+            self.assertEqual(res.status, 200)
+            sim = json.loads(res.read().decode('utf-8'))
+            self.assertEqual(sim['mode'], 'season_replay')
+            self.assertIn('summary', sim)
+            self.assertGreaterEqual(len(sim['rows']), 20)
 
 
 if __name__ == '__main__':

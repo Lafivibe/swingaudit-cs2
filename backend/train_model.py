@@ -485,7 +485,7 @@ def train():
     result['limitations'] = [
         '已整合 2012–2026 多源真实数据（IFTV + Ageha6912 + Santtu777 Top50 + markzhdan 76维 + ektarr + eupeutro + Valve VRS）',
         '历史留出回测（2018→2019 至 2024→2025 逐年前向滚动）检验跨年泛化，不代表赛前因果预测',
-        '2026 赛季追踪榜基于截至 2026-10 已完赛实测（IEM Cologne Major 2026、BLAST Rivals 2026、ektarr），官方年终 Top20 尚未公布',
+        '2026 赛季封盘追踪榜基于 2026 全年 24 站已完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官），HLTV 官方 2026 Top 20 将于 2026-12-23 起陆续揭晓',
         'RF 与 GBR 残差归因采用单特征置均值边际贡献（Leave-One-Feature-Out Marginal），Ridge 采用标准化线性系数贡献'
     ]
     (ROOT / 'data/model-report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')

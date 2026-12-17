@@ -2,11 +2,8 @@
 import json
 import math
 from pathlib import Path
-import numpy as np
-from sklearn.preprocessing import StandardScaler
-from sklearn.decomposition import PCA
-from sklearn.cluster import AgglomerativeClustering, KMeans
-from sklearn.metrics import silhouette_score
+
+from data_store import has_runtime_store, load_runtime_role_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -253,8 +250,9 @@ def _label_clusters(centroids_raw):
 def _percentile_and_z(val, arr, invert=False):
     if len(arr) <= 1:
         return {'percentile': 50.0, 'z_score': 0.0}
-    mean = float(np.mean(arr))
-    std = float(np.std(arr)) or 1.0
+    mean = sum(arr) / len(arr)
+    var = sum((x - mean) ** 2 for x in arr) / len(arr)
+    std = math.sqrt(var) or 1.0
     z = (val - mean) / std
     if invert:
         z = -z
@@ -264,6 +262,11 @@ def _percentile_and_z(val, arr, invert=False):
     return {'percentile': round(pct, 1), 'z_score': round(z, 3)}
 
 def build_role_report():
+    import numpy as np
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.decomposition import PCA
+    from sklearn.cluster import AgglomerativeClustering, KMeans
+    from sklearn.metrics import silhouette_score
     hist = json.loads((ROOT / 'data/historical.json').read_text(encoding='utf-8'))
     feature_keys = [k for k, _, _ in STYLE_FEATURES]
 
@@ -429,6 +432,8 @@ def build_role_report():
     return role_report
 
 def load_role_report():
+    if has_runtime_store():
+        return load_runtime_role_report()
     p = ROOT / 'data/role-report.json'
     if not p.exists():
         return build_role_report()

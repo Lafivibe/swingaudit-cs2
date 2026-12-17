@@ -1,6 +1,6 @@
 {
   "complete": false,
-  "checked_at": "2026-11-02T03:12:48.451695+00:00",
+  "checked_at": "2026-12-17T04:17:33.822839+00:00",
   "source": "https://github.com/bootsh-zvuat/IFTV-TOP20",
   "files": [
     {
@@ -324,8 +324,8 @@
       "missing_source_weight_rows": 1735
     },
     "2026": {
-      "events": 19,
-      "rows": 2368,
+      "events": 24,
+      "rows": 2427,
       "declared_rows_match": true,
       "players": 447,
       "opponent_players": 10,
@@ -370,7 +370,7 @@
     }
   },
   "gaps": [
-    "2026 官方年终 Top 20 榜单尚未公布（当前展示截至 2026-10 已完赛实测与 Valve VRS 全球战队积分）。",
+    "2026 官方年终 Top 20 榜单将于 2026-12-23 起揭晓（当前已同步 2026 全年 24 站完赛实测至 2026-12-13 PGL Major Singapore 收官与 Valve VRS 2026-12-07 官方战队积分；新加坡 Major 官方 EVP 截至 2026-12-17 尚未公布，暂仅计入官方 MVP molodoy）。",
     "IFTV 2024–2025 原始分站 Excel 缺精确日期与原始权重列（已通过 Valve VRS、One-Studio、Ageha6912 及 L1 权重表交叉补全）。",
     "Jamie-Packer 真实 Demo 角色特征覆盖 306 名职业选手，其余历史选手采用 HLTV 投掷物/爆头/首杀实测面板与位置基线校准（均已显式标注 source_status）。",
     "已识别并隔离剔除 4 组外部缺陷数据源：devanshgupta0308（纯虚拟练习数据）、sergionefedov（含 15% 估算与错误 Major 标注）、kimetsuu（2026 失败回退合成值）、pr4nut（匿名脱敏数据）。"

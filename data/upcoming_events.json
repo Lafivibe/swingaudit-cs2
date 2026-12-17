@@ -1,8 +1,1448 @@
 {
-  "verified_at": "2026-11-01",
+  "verified_at": "2026-11-03",
   "events": [
-    {"id":"iem-beijing-2026","name":"IEM Beijing 2026","start_date":"2026-11-02","end_date":"2026-11-08","tier":"大型赛事","source_url":"https://pro.eslgaming.com/tour/cs/beijing/"},
-    {"id":"blast-rivals-hong-kong-2026","name":"BLAST Rivals Hong Kong 2026","start_date":"2026-11-11","end_date":"2026-11-15","tier":"大型赛事","source_url":"https://blast.tv/cs/news/blast-rivals-hk-26-teams"},
-    {"id":"pgl-major-singapore-2026","name":"PGL Major Singapore 2026","start_date":"2026-11-24","end_date":"2026-12-13","tier":"Major","source_url":"https://www.pglesports.com/cs2/pgl-major-singapore-2026/","schedule_note":"按 PGL 当前赛事详情页采用 11 月 24 日；早期公告为 25 日，票务列表另有 22 日，开赛前请复核。"}
+    {
+      "id": "iem-beijing-2026",
+      "name": "IEM Beijing 2026",
+      "start_date": "2026-11-02",
+      "end_date": "2026-11-08",
+      "tier": "大型赛事",
+      "source_url": "https://pro.eslgaming.com/tour/cs/beijing/",
+      "rosters": [
+        {
+          "team": "MOUZ",
+          "players": [
+            {
+              "name": "torzsi",
+              "player_id": "torzsi"
+            },
+            {
+              "name": "Spinx",
+              "player_id": "spinx"
+            },
+            {
+              "name": "xertioN",
+              "player_id": "xertion"
+            },
+            {
+              "name": "PR",
+              "player_id": "pr"
+            },
+            {
+              "name": "xelex",
+              "player_id": "xelex"
+            }
+          ]
+        },
+        {
+          "team": "Falcons",
+          "players": [
+            {
+              "name": "karrigan",
+              "player_id": "karrigan"
+            },
+            {
+              "name": "NiKo",
+              "player_id": "niko"
+            },
+            {
+              "name": "TeSeS",
+              "player_id": "teses"
+            },
+            {
+              "name": "m0NESY",
+              "player_id": "m0nesy"
+            },
+            {
+              "name": "kyousuke",
+              "player_id": "kyousuke"
+            }
+          ]
+        },
+        {
+          "team": "FURIA",
+          "players": [
+            {
+              "name": "FalleN",
+              "player_id": "fallen"
+            },
+            {
+              "name": "yuurih",
+              "player_id": "yuurih"
+            },
+            {
+              "name": "YEKINDAR",
+              "player_id": "yekindar"
+            },
+            {
+              "name": "KSCERATO",
+              "player_id": "kscerato"
+            },
+            {
+              "name": "molodoy",
+              "player_id": "molodoy"
+            }
+          ]
+        },
+        {
+          "team": "Aurora",
+          "players": [
+            {
+              "name": "XANTARES",
+              "player_id": "xantares"
+            },
+            {
+              "name": "woxic",
+              "player_id": "woxic"
+            },
+            {
+              "name": "Jimpphat",
+              "player_id": "jimpphat"
+            },
+            {
+              "name": "kyxsan",
+              "player_id": "kyxsan"
+            },
+            {
+              "name": "Wicadia",
+              "player_id": "wicadia"
+            }
+          ]
+        },
+        {
+          "team": "BETBOOM",
+          "players": [
+            {
+              "name": "Boombl4",
+              "player_id": "boombl4"
+            },
+            {
+              "name": "zorte",
+              "player_id": "zorte"
+            },
+            {
+              "name": "S1ren",
+              "player_id": "s1ren"
+            },
+            {
+              "name": "d1Ledez",
+              "player_id": "d1ledez"
+            },
+            {
+              "name": "Magnojez",
+              "player_id": "magnojez"
+            }
+          ]
+        },
+        {
+          "team": "Natus Vincere",
+          "players": [
+            {
+              "name": "Aleksib",
+              "player_id": "aleksib"
+            },
+            {
+              "name": "iM",
+              "player_id": "im"
+            },
+            {
+              "name": "b1t",
+              "player_id": "b1t"
+            },
+            {
+              "name": "w0nderful",
+              "player_id": "w0nderful"
+            },
+            {
+              "name": "makazze",
+              "player_id": "makazze"
+            }
+          ]
+        },
+        {
+          "team": "The MongolZ",
+          "players": [
+            {
+              "name": "nin9",
+              "player_id": "nin9"
+            },
+            {
+              "name": "bLitz",
+              "player_id": "blitz"
+            },
+            {
+              "name": "Techno",
+              "player_id": "techno"
+            },
+            {
+              "name": "910",
+              "player_id": "910"
+            },
+            {
+              "name": "cobrazera",
+              "player_id": "cobrazera"
+            }
+          ]
+        },
+        {
+          "team": "Legacy",
+          "players": [
+            {
+              "name": "arT",
+              "player_id": "art"
+            },
+            {
+              "name": "dumau",
+              "player_id": "dumau"
+            },
+            {
+              "name": "latto",
+              "player_id": "latto"
+            },
+            {
+              "name": "try",
+              "player_id": "try"
+            },
+            {
+              "name": "ksloks",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "HEROIC",
+          "players": [
+            {
+              "name": "Brollan",
+              "player_id": "brollan"
+            },
+            {
+              "name": "nilo",
+              "player_id": "nilo"
+            },
+            {
+              "name": "susp",
+              "player_id": "susp"
+            },
+            {
+              "name": "MartinezSa",
+              "player_id": "martinezsa"
+            },
+            {
+              "name": "Chr1zN",
+              "player_id": "chr1zn"
+            }
+          ]
+        },
+        {
+          "team": "G2",
+          "players": [
+            {
+              "name": "huNter-",
+              "player_id": "hunter"
+            },
+            {
+              "name": "NertZ",
+              "player_id": "nertz"
+            },
+            {
+              "name": "r1nkle",
+              "player_id": "r1nkle"
+            },
+            {
+              "name": "HeavyGod",
+              "player_id": "heavygod"
+            },
+            {
+              "name": "MATYS",
+              "player_id": "matys"
+            }
+          ]
+        },
+        {
+          "team": "PARIVISION",
+          "players": [
+            {
+              "name": "HObbit",
+              "player_id": "hobbit"
+            },
+            {
+              "name": "FL1T",
+              "player_id": "fl1t"
+            },
+            {
+              "name": "Jame",
+              "player_id": "jame"
+            },
+            {
+              "name": "xiELO",
+              "player_id": "xielo"
+            },
+            {
+              "name": "zweih",
+              "player_id": "zweih"
+            }
+          ]
+        },
+        {
+          "team": "9z",
+          "players": [
+            {
+              "name": "max",
+              "player_id": "max"
+            },
+            {
+              "name": "dgt",
+              "player_id": "dgt"
+            },
+            {
+              "name": "meyern",
+              "player_id": "meyern"
+            },
+            {
+              "name": "luchov",
+              "player_id": "luchov"
+            },
+            {
+              "name": "HUASOPEEK",
+              "player_id": "huasopeek"
+            }
+          ]
+        },
+        {
+          "team": "FaZe",
+          "players": [
+            {
+              "name": "frozen",
+              "player_id": "frozen"
+            },
+            {
+              "name": "Twistzz",
+              "player_id": "twistzz"
+            },
+            {
+              "name": "Neityu",
+              "player_id": null
+            },
+            {
+              "name": "jcobbb",
+              "player_id": "jcobbb"
+            },
+            {
+              "name": "JBOEN",
+              "player_id": "jboen"
+            }
+          ]
+        },
+        {
+          "team": "B8",
+          "players": [
+            {
+              "name": "alex666",
+              "player_id": "alex666"
+            },
+            {
+              "name": "npl",
+              "player_id": "npl"
+            },
+            {
+              "name": "kensizor",
+              "player_id": "kensizor"
+            },
+            {
+              "name": "esenthial",
+              "player_id": "esenthial"
+            },
+            {
+              "name": "s1zzi",
+              "player_id": "s1zzi"
+            }
+          ]
+        },
+        {
+          "team": "Liquid",
+          "players": [
+            {
+              "name": "NAF",
+              "player_id": "naf"
+            },
+            {
+              "name": "EliGE",
+              "player_id": "elige"
+            },
+            {
+              "name": "malbsMd",
+              "player_id": "malbsmd"
+            },
+            {
+              "name": "JT",
+              "player_id": "jt"
+            },
+            {
+              "name": "Jorko",
+              "player_id": "jorko"
+            }
+          ]
+        },
+        {
+          "team": "TYLOO",
+          "players": [
+            {
+              "name": "JamYoung",
+              "player_id": "jamyoung"
+            },
+            {
+              "name": "Jee",
+              "player_id": "jee"
+            },
+            {
+              "name": "Mercury",
+              "player_id": "mercury"
+            },
+            {
+              "name": "Moseyuh",
+              "player_id": "moseyuh"
+            },
+            {
+              "name": "Zero",
+              "player_id": "zero"
+            }
+          ]
+        }
+      ],
+      "roster_source_url": "https://cselo.net/events/1788/iem-beijing-2026",
+      "roster_verified_at": "2026-11-03",
+      "roster_status": "event_snapshot",
+      "roster_note": "按赛事阵容快照匹配；后续替补或报名变动需更新名单。"
+    },
+    {
+      "id": "blast-rivals-hong-kong-2026",
+      "name": "BLAST Rivals Hong Kong 2026",
+      "start_date": "2026-11-11",
+      "end_date": "2026-11-15",
+      "tier": "大型赛事",
+      "source_url": "https://blast.tv/cs/news/blast-rivals-hk-26-teams",
+      "rosters": [
+        {
+          "team": "Spirit",
+          "players": [
+            {
+              "name": "sh1ro",
+              "player_id": "sh1ro"
+            },
+            {
+              "name": "magixx",
+              "player_id": "magixx"
+            },
+            {
+              "name": "tN1R",
+              "player_id": "tn1r"
+            },
+            {
+              "name": "zont1x",
+              "player_id": "zont1x"
+            },
+            {
+              "name": "donk",
+              "player_id": "donk"
+            }
+          ]
+        },
+        {
+          "team": "Vitality",
+          "players": [
+            {
+              "name": "apEX",
+              "player_id": "apex"
+            },
+            {
+              "name": "ropz",
+              "player_id": "ropz"
+            },
+            {
+              "name": "ZywOo",
+              "player_id": "zywoo"
+            },
+            {
+              "name": "flameZ",
+              "player_id": "flamez"
+            },
+            {
+              "name": "mezii",
+              "player_id": "mezii"
+            }
+          ]
+        },
+        {
+          "team": "FURIA",
+          "players": [
+            {
+              "name": "FalleN",
+              "player_id": "fallen"
+            },
+            {
+              "name": "yuurih",
+              "player_id": "yuurih"
+            },
+            {
+              "name": "YEKINDAR",
+              "player_id": "yekindar"
+            },
+            {
+              "name": "KSCERATO",
+              "player_id": "kscerato"
+            },
+            {
+              "name": "molodoy",
+              "player_id": "molodoy"
+            }
+          ]
+        },
+        {
+          "team": "MOUZ",
+          "players": [
+            {
+              "name": "torzsi",
+              "player_id": "torzsi"
+            },
+            {
+              "name": "Spinx",
+              "player_id": "spinx"
+            },
+            {
+              "name": "xertioN",
+              "player_id": "xertion"
+            },
+            {
+              "name": "PR",
+              "player_id": "pr"
+            },
+            {
+              "name": "xelex",
+              "player_id": "xelex"
+            }
+          ]
+        },
+        {
+          "team": "Falcons",
+          "players": [
+            {
+              "name": "karrigan",
+              "player_id": "karrigan"
+            },
+            {
+              "name": "NiKo",
+              "player_id": "niko"
+            },
+            {
+              "name": "TeSeS",
+              "player_id": "teses"
+            },
+            {
+              "name": "m0NESY",
+              "player_id": "m0nesy"
+            },
+            {
+              "name": "kyousuke",
+              "player_id": "kyousuke"
+            }
+          ]
+        },
+        {
+          "team": "Legacy",
+          "players": [
+            {
+              "name": "arT",
+              "player_id": "art"
+            },
+            {
+              "name": "dumau",
+              "player_id": "dumau"
+            },
+            {
+              "name": "latto",
+              "player_id": "latto"
+            },
+            {
+              "name": "try",
+              "player_id": "try"
+            },
+            {
+              "name": "ksloks",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "FUT",
+          "players": [
+            {
+              "name": "SunPayus",
+              "player_id": "sunpayus"
+            },
+            {
+              "name": "xfl0ud",
+              "player_id": "xfl0ud"
+            },
+            {
+              "name": "dem0n",
+              "player_id": "dem0n"
+            },
+            {
+              "name": "Krabeni",
+              "player_id": "krabeni"
+            },
+            {
+              "name": "dziugss",
+              "player_id": "dziugss"
+            }
+          ]
+        },
+        {
+          "team": "G2",
+          "players": [
+            {
+              "name": "huNter-",
+              "player_id": "hunter"
+            },
+            {
+              "name": "NertZ",
+              "player_id": "nertz"
+            },
+            {
+              "name": "r1nkle",
+              "player_id": "r1nkle"
+            },
+            {
+              "name": "HeavyGod",
+              "player_id": "heavygod"
+            },
+            {
+              "name": "MATYS",
+              "player_id": "matys"
+            }
+          ]
+        }
+      ],
+      "roster_source_url": "https://esportnow.gg/cs2/news/pgl-major-singapore-teams-all-32-invites",
+      "roster_verified_at": "2026-11-03",
+      "roster_status": "current_roster_snapshot",
+      "roster_note": "参赛队伍已核对，选手采用截至 11 月 3 日的阵容快照，并非最终报名承诺；替补或转会后需更新。"
+    },
+    {
+      "id": "pgl-major-singapore-2026",
+      "name": "PGL Major Singapore 2026",
+      "start_date": "2026-11-24",
+      "end_date": "2026-12-13",
+      "tier": "Major",
+      "source_url": "https://www.pglesports.com/cs2/pgl-major-singapore-2026/",
+      "schedule_note": "按 PGL 当前赛事详情页采用 11 月 24 日；早期公告为 25 日，票务列表另有 22 日，开赛前请复核。",
+      "rosters": [
+        {
+          "team": "Spirit",
+          "players": [
+            {
+              "name": "sh1ro",
+              "player_id": "sh1ro"
+            },
+            {
+              "name": "magixx",
+              "player_id": "magixx"
+            },
+            {
+              "name": "tN1R",
+              "player_id": "tn1r"
+            },
+            {
+              "name": "zont1x",
+              "player_id": "zont1x"
+            },
+            {
+              "name": "donk",
+              "player_id": "donk"
+            }
+          ]
+        },
+        {
+          "team": "Vitality",
+          "players": [
+            {
+              "name": "apEX",
+              "player_id": "apex"
+            },
+            {
+              "name": "ropz",
+              "player_id": "ropz"
+            },
+            {
+              "name": "ZywOo",
+              "player_id": "zywoo"
+            },
+            {
+              "name": "flameZ",
+              "player_id": "flamez"
+            },
+            {
+              "name": "mezii",
+              "player_id": "mezii"
+            }
+          ]
+        },
+        {
+          "team": "FURIA",
+          "players": [
+            {
+              "name": "FalleN",
+              "player_id": "fallen"
+            },
+            {
+              "name": "yuurih",
+              "player_id": "yuurih"
+            },
+            {
+              "name": "YEKINDAR",
+              "player_id": "yekindar"
+            },
+            {
+              "name": "KSCERATO",
+              "player_id": "kscerato"
+            },
+            {
+              "name": "molodoy",
+              "player_id": "molodoy"
+            }
+          ]
+        },
+        {
+          "team": "MOUZ",
+          "players": [
+            {
+              "name": "torzsi",
+              "player_id": "torzsi"
+            },
+            {
+              "name": "Spinx",
+              "player_id": "spinx"
+            },
+            {
+              "name": "xertioN",
+              "player_id": "xertion"
+            },
+            {
+              "name": "PR",
+              "player_id": "pr"
+            },
+            {
+              "name": "xelex",
+              "player_id": "xelex"
+            }
+          ]
+        },
+        {
+          "team": "Aurora",
+          "players": [
+            {
+              "name": "XANTARES",
+              "player_id": "xantares"
+            },
+            {
+              "name": "woxic",
+              "player_id": "woxic"
+            },
+            {
+              "name": "Jimpphat",
+              "player_id": "jimpphat"
+            },
+            {
+              "name": "kyxsan",
+              "player_id": "kyxsan"
+            },
+            {
+              "name": "Wicadia",
+              "player_id": "wicadia"
+            }
+          ]
+        },
+        {
+          "team": "Falcons",
+          "players": [
+            {
+              "name": "karrigan",
+              "player_id": "karrigan"
+            },
+            {
+              "name": "NiKo",
+              "player_id": "niko"
+            },
+            {
+              "name": "TeSeS",
+              "player_id": "teses"
+            },
+            {
+              "name": "m0NESY",
+              "player_id": "m0nesy"
+            },
+            {
+              "name": "kyousuke",
+              "player_id": "kyousuke"
+            }
+          ]
+        },
+        {
+          "team": "Legacy",
+          "players": [
+            {
+              "name": "arT",
+              "player_id": "art"
+            },
+            {
+              "name": "dumau",
+              "player_id": "dumau"
+            },
+            {
+              "name": "latto",
+              "player_id": "latto"
+            },
+            {
+              "name": "try",
+              "player_id": "try"
+            },
+            {
+              "name": "ksloks",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "BetBoom",
+          "players": [
+            {
+              "name": "Boombl4",
+              "player_id": "boombl4"
+            },
+            {
+              "name": "zorte",
+              "player_id": "zorte"
+            },
+            {
+              "name": "S1ren",
+              "player_id": "s1ren"
+            },
+            {
+              "name": "d1Ledez",
+              "player_id": "d1ledez"
+            },
+            {
+              "name": "Magnojez",
+              "player_id": "magnojez"
+            }
+          ]
+        },
+        {
+          "team": "FUT",
+          "players": [
+            {
+              "name": "SunPayus",
+              "player_id": "sunpayus"
+            },
+            {
+              "name": "xfl0ud",
+              "player_id": "xfl0ud"
+            },
+            {
+              "name": "dem0n",
+              "player_id": "dem0n"
+            },
+            {
+              "name": "Krabeni",
+              "player_id": "krabeni"
+            },
+            {
+              "name": "dziugss",
+              "player_id": "dziugss"
+            }
+          ]
+        },
+        {
+          "team": "Natus Vincere",
+          "players": [
+            {
+              "name": "Aleksib",
+              "player_id": "aleksib"
+            },
+            {
+              "name": "iM",
+              "player_id": "im"
+            },
+            {
+              "name": "b1t",
+              "player_id": "b1t"
+            },
+            {
+              "name": "w0nderful",
+              "player_id": "w0nderful"
+            },
+            {
+              "name": "makazze",
+              "player_id": "makazze"
+            }
+          ]
+        },
+        {
+          "team": "1win",
+          "players": [
+            {
+              "name": "Ax1Le",
+              "player_id": "ax1le"
+            },
+            {
+              "name": "nafany",
+              "player_id": "nafany"
+            },
+            {
+              "name": "BELCHONOKK",
+              "player_id": "belchonokk"
+            },
+            {
+              "name": "fame",
+              "player_id": "fame"
+            },
+            {
+              "name": "ArtFr0st",
+              "player_id": "artfr0st"
+            }
+          ]
+        },
+        {
+          "team": "MIBR",
+          "players": [
+            {
+              "name": "LNZ",
+              "player_id": "lnz"
+            },
+            {
+              "name": "nqz",
+              "player_id": "nqz"
+            },
+            {
+              "name": "insani",
+              "player_id": "insani"
+            },
+            {
+              "name": "venomzera",
+              "player_id": "venomzera"
+            },
+            {
+              "name": "tomaszin",
+              "player_id": "tomaszin"
+            }
+          ]
+        },
+        {
+          "team": "Nemiga",
+          "players": [
+            {
+              "name": "KaiR0N-",
+              "player_id": "kair0n"
+            },
+            {
+              "name": "Xant3r",
+              "player_id": "xant3r"
+            },
+            {
+              "name": "robo",
+              "player_id": "robo"
+            },
+            {
+              "name": "khaN",
+              "player_id": null
+            },
+            {
+              "name": "syph0",
+              "player_id": "syph0"
+            }
+          ]
+        },
+        {
+          "team": "G2",
+          "players": [
+            {
+              "name": "huNter-",
+              "player_id": "hunter"
+            },
+            {
+              "name": "NertZ",
+              "player_id": "nertz"
+            },
+            {
+              "name": "r1nkle",
+              "player_id": "r1nkle"
+            },
+            {
+              "name": "HeavyGod",
+              "player_id": "heavygod"
+            },
+            {
+              "name": "MATYS",
+              "player_id": "matys"
+            }
+          ]
+        },
+        {
+          "team": "Astralis",
+          "players": [
+            {
+              "name": "phzy",
+              "player_id": "phzy"
+            },
+            {
+              "name": "siuhy",
+              "player_id": "siuhy"
+            },
+            {
+              "name": "Staehr",
+              "player_id": "staehr"
+            },
+            {
+              "name": "ryu",
+              "player_id": "ryu"
+            },
+            {
+              "name": "cmtry",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "The MongolZ",
+          "players": [
+            {
+              "name": "nin9",
+              "player_id": "nin9"
+            },
+            {
+              "name": "bLitz",
+              "player_id": "blitz"
+            },
+            {
+              "name": "Techno",
+              "player_id": "techno"
+            },
+            {
+              "name": "910",
+              "player_id": "910"
+            },
+            {
+              "name": "cobrazera",
+              "player_id": "cobrazera"
+            }
+          ]
+        },
+        {
+          "team": "Ninjas in Pyjamas",
+          "players": [
+            {
+              "name": "stavn",
+              "player_id": "stavn"
+            },
+            {
+              "name": "sjuush",
+              "player_id": "sjuush"
+            },
+            {
+              "name": "Krimbo",
+              "player_id": "krimbo"
+            },
+            {
+              "name": "adamb",
+              "player_id": "adamb"
+            },
+            {
+              "name": "xKacpersky",
+              "player_id": "xkacpersky"
+            }
+          ]
+        },
+        {
+          "team": "HEROIC",
+          "players": [
+            {
+              "name": "Brollan",
+              "player_id": "brollan"
+            },
+            {
+              "name": "nilo",
+              "player_id": "nilo"
+            },
+            {
+              "name": "susp",
+              "player_id": "susp"
+            },
+            {
+              "name": "MartinezSa",
+              "player_id": "martinezsa"
+            },
+            {
+              "name": "Chr1zN",
+              "player_id": "chr1zn"
+            }
+          ]
+        },
+        {
+          "team": "Eternal Fire",
+          "players": [
+            {
+              "name": "MisteM",
+              "player_id": "mistem"
+            },
+            {
+              "name": "regali",
+              "player_id": "regali"
+            },
+            {
+              "name": "soulfly",
+              "player_id": "soulfly"
+            },
+            {
+              "name": "Kvem",
+              "player_id": "kvem"
+            },
+            {
+              "name": "jottAAA",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "Liquid",
+          "players": [
+            {
+              "name": "NAF",
+              "player_id": "naf"
+            },
+            {
+              "name": "EliGE",
+              "player_id": "elige"
+            },
+            {
+              "name": "malbsMd",
+              "player_id": "malbsmd"
+            },
+            {
+              "name": "JT",
+              "player_id": "jt"
+            },
+            {
+              "name": "Jorko",
+              "player_id": "jorko"
+            }
+          ]
+        },
+        {
+          "team": "M80",
+          "players": [
+            {
+              "name": "slaxz-",
+              "player_id": "slaxz"
+            },
+            {
+              "name": "Swisher",
+              "player_id": "swisher"
+            },
+            {
+              "name": "s1n",
+              "player_id": "s1n"
+            },
+            {
+              "name": "JBa",
+              "player_id": "jba"
+            },
+            {
+              "name": "Lake",
+              "player_id": "lake"
+            }
+          ]
+        },
+        {
+          "team": "Imperial",
+          "players": [
+            {
+              "name": "chelo",
+              "player_id": null
+            },
+            {
+              "name": "VINI",
+              "player_id": null
+            },
+            {
+              "name": "decenty",
+              "player_id": null
+            },
+            {
+              "name": "noway",
+              "player_id": null
+            },
+            {
+              "name": "saadzin",
+              "player_id": null
+            }
+          ]
+        },
+        {
+          "team": "BC.Game",
+          "players": [
+            {
+              "name": "s1mple",
+              "player_id": "s1mple"
+            },
+            {
+              "name": "Magisk",
+              "player_id": "magisk"
+            },
+            {
+              "name": "asap",
+              "player_id": "asap"
+            },
+            {
+              "name": "Senzu",
+              "player_id": "senzu"
+            },
+            {
+              "name": "mzinho",
+              "player_id": "mzinho"
+            }
+          ]
+        },
+        {
+          "team": "FlyQuest",
+          "players": [
+            {
+              "name": "jks",
+              "player_id": "jks"
+            },
+            {
+              "name": "aliStair",
+              "player_id": null
+            },
+            {
+              "name": "INS",
+              "player_id": "ins"
+            },
+            {
+              "name": "Vexite",
+              "player_id": "vexite"
+            },
+            {
+              "name": "nettik",
+              "player_id": "nettik"
+            }
+          ]
+        },
+        {
+          "team": "PARIVISION",
+          "players": [
+            {
+              "name": "HObbit",
+              "player_id": "hobbit"
+            },
+            {
+              "name": "FL1T",
+              "player_id": "fl1t"
+            },
+            {
+              "name": "Jame",
+              "player_id": "jame"
+            },
+            {
+              "name": "xiELO",
+              "player_id": "xielo"
+            },
+            {
+              "name": "zweih",
+              "player_id": "zweih"
+            }
+          ]
+        },
+        {
+          "team": "FaZe",
+          "players": [
+            {
+              "name": "frozen",
+              "player_id": "frozen"
+            },
+            {
+              "name": "Twistzz",
+              "player_id": "twistzz"
+            },
+            {
+              "name": "Neityu",
+              "player_id": null
+            },
+            {
+              "name": "jcobbb",
+              "player_id": "jcobbb"
+            },
+            {
+              "name": "JBOEN",
+              "player_id": "jboen"
+            }
+          ]
+        },
+        {
+          "team": "100 Thieves",
+          "players": [
+            {
+              "name": "device",
+              "player_id": "device"
+            },
+            {
+              "name": "rain",
+              "player_id": "rain"
+            },
+            {
+              "name": "Gizmy",
+              "player_id": "gizmy"
+            },
+            {
+              "name": "sirah",
+              "player_id": "sirah"
+            },
+            {
+              "name": "poiii",
+              "player_id": "poiii"
+            }
+          ]
+        },
+        {
+          "team": "9z",
+          "players": [
+            {
+              "name": "max",
+              "player_id": "max"
+            },
+            {
+              "name": "dgt",
+              "player_id": "dgt"
+            },
+            {
+              "name": "meyern",
+              "player_id": "meyern"
+            },
+            {
+              "name": "luchov",
+              "player_id": "luchov"
+            },
+            {
+              "name": "HUASOPEEK",
+              "player_id": "huasopeek"
+            }
+          ]
+        },
+        {
+          "team": "DENDELE",
+          "players": [
+            {
+              "name": "gafolo",
+              "player_id": "gafolo"
+            },
+            {
+              "name": "koala",
+              "player_id": "koala"
+            },
+            {
+              "name": "maxxkor",
+              "player_id": "maxxkor"
+            },
+            {
+              "name": "rdnzao",
+              "player_id": "rdnzao"
+            },
+            {
+              "name": "doc",
+              "player_id": "doc"
+            }
+          ]
+        },
+        {
+          "team": "Wildcard",
+          "players": [
+            {
+              "name": "nEMANHA",
+              "player_id": "nemanha"
+            },
+            {
+              "name": "Cxzi",
+              "player_id": "cxzi"
+            },
+            {
+              "name": "reck",
+              "player_id": "reck"
+            },
+            {
+              "name": "HexT",
+              "player_id": "hext"
+            },
+            {
+              "name": "fr3nd",
+              "player_id": "fr3nd"
+            }
+          ]
+        },
+        {
+          "team": "Chinggis Warriors",
+          "players": [
+            {
+              "name": "sk0R",
+              "player_id": "sk0r"
+            },
+            {
+              "name": "ROUX",
+              "player_id": null
+            },
+            {
+              "name": "cool4st",
+              "player_id": null
+            },
+            {
+              "name": "fury5k",
+              "player_id": null
+            },
+            {
+              "name": "tikuak",
+              "player_id": "tikuak"
+            }
+          ]
+        },
+        {
+          "team": "Lynn Vision",
+          "players": [
+            {
+              "name": "Westmelon",
+              "player_id": "westmelon"
+            },
+            {
+              "name": "z4KR",
+              "player_id": "z4kr"
+            },
+            {
+              "name": "Starry",
+              "player_id": "starry"
+            },
+            {
+              "name": "EmiliaQAQ",
+              "player_id": "emiliaqaq"
+            },
+            {
+              "name": "C4LLM3SU3",
+              "player_id": "c4llm3su3"
+            }
+          ]
+        }
+      ],
+      "roster_source_url": "https://esportnow.gg/cs2/news/pgl-major-singapore-teams-all-32-invites",
+      "roster_verified_at": "2026-11-03",
+      "roster_status": "current_roster_snapshot",
+      "roster_note": "参赛队伍已核对，选手采用截至 11 月 3 日的阵容快照，并非最终报名承诺；替补或转会后需更新。"
+    }
   ]
 }

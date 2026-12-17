@@ -1,6 +1,8 @@
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
+import collections.abc
 import json
+import threading
 import urllib.parse
 import re
 import time
@@ -10,20 +12,27 @@ from agent_tools import ToolSession
 from site_discovery import search_site_data, question_scope, discovery_role
 
 from lab_provider import request_chat, provider_status, MODEL, ProviderNotConfigured, ProviderError
+from data_store import (
+    load_runtime_data,
+    load_runtime_role_report,
+    get_compact_season,
+    get_role_season_meta,
+)
 from research import compare, scenarios, audit, get_records, save_record, load_integrated_sources
-from future_scenarios import upcoming_catalog
+from future_scenarios import upcoming_catalog, season_replay_catalog
 from role_aligner import load_role_report, align_players
 from knowledge import load_rules, load_ontology, load_event_weights, search_rules, classify_intent_with_ontology
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT / 'data/historical.json').read_text(encoding='utf-8'))
+DATA = load_runtime_data()
 REPORT = json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
-ROLE_REPORT = load_role_report()
+ROLE_REPORT = load_runtime_role_report()
 RULES_CORPUS = load_rules()
 ONTOLOGY = load_ontology()
 EVENT_WEIGHTS = load_event_weights()
 SOURCES = load_integrated_sources()
-AUDIT = audit(DATA)
+_comp_report_path = ROOT / 'data/completeness-report.json'
+AUDIT = json.loads(_comp_report_path.read_text(encoding='utf-8')) if _comp_report_path.is_file() else audit(DATA)
 
 TOOLS = [
     {
@@ -107,13 +116,13 @@ TOOLS = [
     {
         'type': 'function',
         'name': 'T5_what_if_sandbox',
-        'description': 'T5 沙盘推演工具：提供未来赛事赛程及推演入口。完整推演需要用户明确参赛选手、Rating、地图数与 MVP，禁止自动虚构参数或改写历史。',
+        'description': 'T5 沙盘推演工具：提供 2026 全年 24 站已完赛赛事目录与 IF 线反事实复盘入口。完整推演需要用户在 IF 线页面选择改写赛事、选手 Rating、图数与 MVP。',
         'parameters': {
             'type': 'object',
             'properties': {
                 'year': {'type': 'string', 'enum': ['2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026']},
-                'event': {'type': 'string', 'description': '未来赛事名称，须在当前日期之后开赛'},
-                'mvp_player': {'type': 'string', 'description': '假设获得该站 MVP 的选手名或ID，如 donk 或 m0nesy'}
+                'event': {'type': 'string', 'description': '待复盘改写的赛事名称'},
+                'mvp_player': {'type': 'string', 'description': '假设获得该站 MVP 的选手名或ID，如 donk 或 zywoo'}
             },
             'required': ['year', 'event', 'mvp_player'],
             'additionalProperties': False
@@ -222,10 +231,18 @@ def execute_controlled_tool(name, args):
     if name == 'T4_hybrid_predict':
         return query({'year': args.get('year', '2025'), 'query': args.get('player', 'all'), 'kind': 'model'})
     if name == 'T5_what_if_sandbox':
+        cat = season_replay_catalog(DATA, '2026')
         return {
-            'mode': 'future_events', 'requires_input': True,
-            'upcoming': upcoming_catalog(),
-            'reason': '请在 If 线页面选择未开赛赛事，明确假设参赛选手、Rating、地图数与 MVP。仅凭得主姓名不能推算完整参赛表现；不改写历史赛事。',
+            'mode': 'season_replay',
+            'requires_input': True,
+            'year': '2026',
+            'total_events': cat['total_events'],
+            'presets': [{'id': p['id'], 'title': p['title']} for p in cat['presets']],
+            'events_preview': [
+                {'id': e['id'], 'name': e['name'], 'tier': e['tier'], 'actual_mvp': e['actual_mvp_name'], 'actual_winner': e['actual_winner']}
+                for e in cat['events']
+            ],
+            'reason': '2026 赛季全部 24 站重点赛事已完赛。请前往 If 线推演页选择任意 1–12 站赛事或一键预设，设定改写后的冠军、MVP 与选手表现并实时对比真实与 If 线终榜。',
             'page': '#/scenarios'
         }
     raise ProviderError('模型返回了不支持的工具调用。')
@@ -487,12 +504,263 @@ def agent(question, year, context=None):
 
     raise ProviderError('数据工具达到查询次数上限，请缩小问题后重试。')
 
+
+_CACHE_LOCK = threading.RLock()
+_SLIM_SEASON_CACHE = {}
+_COMPACT_SEASON_CACHE = {}
+_SLIM_ROLE_SEASON_CACHE = {}
+_EV_DUP_KEYS = {'player_id', 'source_player_id', 'tier', 'source_weight', 'period_start', 'period_end', 'event_zh', 'hltv_event_id'}
+_ROLE_DROP_KEYS = {'reference_archetype', 'ward_cluster', 'kmeans_cluster', 'pca_x', 'pca_y', 'cluster_id', 'source_status', 'source_label', 'measured_demo_metrics'}
+
+
+def _strip_nulls(obj):
+    if isinstance(obj, dict):
+        return {k: _strip_nulls(v) for k, v in obj.items() if v is not None}
+    if isinstance(obj, list):
+        return [_strip_nulls(x) for x in obj]
+    return obj
+
+
+def _json_default(obj):
+    if isinstance(obj, collections.abc.Mapping):
+        return dict(obj)
+    raise TypeError(f'Object of type {type(obj).__name__} is not JSON serializable')
+
+
+def get_model_report():
+    return REPORT
+
+
+def build_slim_season(year: str) -> dict:
+    with _CACHE_LOCK:
+        cached = _SLIM_SEASON_CACHE.get(year)
+        if cached is not None:
+            return cached
+    sv = DATA['seasons'][year]
+    role_map = {
+        rp['id']: (rp.get('role_short') or rp.get('role_name'))
+        for rp in (ROLE_REPORT.get('seasons') or {}).get(year, {}).get('players', [])
+    }
+    events = []
+    for e in sv.get('events', []):
+        ec = {k: v for k, v in e.items() if k != 'players' and v is not None}
+        ec['player_count'] = e.get('player_count', len(e.get('players', [])))
+        ec['teams'] = e.get('teams') or sorted({p.get('team') for p in e.get('players', []) if p.get('team')})
+        ec['players'] = []
+        events.append(ec)
+    players = []
+    for idx, p in enumerate(sv.get('players', [])):
+        is_top = (
+            idx < 35
+            or (p.get('official_rank') is not None)
+            or (p.get('weighted_honor_score') or 0) > 0
+            or p.get('id') in ('donk', 'zywoo', 'm0nesy', 'ropz', 'sh1ro', 'niko', 'jl', 'b1t', 'flamez', 'w0nderful')
+        )
+        if is_top:
+            pc = {k: _strip_nulls(v) for k, v in p.items() if k not in ('rating_note', 'events') and v is not None}
+            pc['events'] = [
+                {k: v for k, v in r.items() if k not in _EV_DUP_KEYS and v is not None}
+                for r in p.get('events', [])
+            ]
+        else:
+            ev_list = p.get('events') or []
+            team = p.get('team') or (ev_list[0].get('team') if ev_list else None) or (p.get('career_profile') or {}).get('current_team')
+            pc = {
+                'id': p['id'],
+                'name': p['name'],
+                'maps': p.get('maps', 0),
+                'rating_estimate': p.get('rating_estimate'),
+                'mvp': p.get('mvp', 0),
+                'evp': p.get('evp', 0),
+                'event_count': len(ev_list),
+                'events': [
+                    {
+                        k: v for k, v in r.items()
+                        if k in ('event', 'rating', 'maps', 'adr', 'kpr', 'award', 'award_raw', 'team', 'team_place', 'perf_score', 'weighted_points', 'source_file', 'sheet', 'row', 'source_url')
+                        and v is not None
+                    }
+                    for r in ev_list
+                ],
+            }
+            if team:
+                pc['team'] = team
+            if p.get('opponents'):
+                pc['opponents'] = _strip_nulls(p['opponents'])
+            if p.get('side_splits'):
+                pc['side_splits'] = _strip_nulls(p['side_splits'])
+            if p.get('map_pool'):
+                pc['map_pool'] = [
+                    {k: m[k] for k in ('map', 'rating', 'maps_est', 'rounds', 'ct_rating', 't_rating', 'kd', 'adr', 'kast', 'source_file', 'row') if m.get(k) is not None}
+                    for m in p['map_pool']
+                ]
+            if p.get('playstyle_measured'):
+                pc['playstyle_measured'] = _strip_nulls(p['playstyle_measured'])
+            if p.get('identity_status') == 'ambiguous_name_split':
+                pc['identity_status'] = p['identity_status']
+                pc['source_ids'] = p.get('source_ids', [])
+        if role_map.get(p['id']) and 'role_short' not in pc:
+            pc['role_short'] = role_map[p['id']]
+        players.append(pc)
+    res = {
+        **{k: v for k, v in sv.items() if k not in ('players', 'events')},
+        '_hydrate_events': True,
+        'players': players,
+        'events': events,
+    }
+    with _CACHE_LOCK:
+        if len(_SLIM_SEASON_CACHE) >= 2:
+            for k in list(_SLIM_SEASON_CACHE.keys()):
+                if k != '2026':
+                    _SLIM_SEASON_CACHE.pop(k, None)
+                    break
+        _SLIM_SEASON_CACHE[year] = res
+    return res
+
+
+def build_compact_season(year: str) -> dict:
+    prebuilt = get_compact_season(year)
+    if prebuilt is not None:
+        return prebuilt
+    if year in _COMPACT_SEASON_CACHE:
+        return _COMPACT_SEASON_CACHE[year]
+    sv = DATA['seasons'][year]
+    role_map = {
+        rp['id']: (rp.get('role_short') or rp.get('role_name'))
+        for rp in (ROLE_REPORT.get('seasons') or {}).get(year, {}).get('players', [])
+    }
+    events = []
+    for e in sv.get('events', []):
+        ec = {k: v for k, v in e.items() if k != 'players' and v is not None}
+        ec['player_count'] = len(e.get('players', []))
+        ec['teams'] = sorted({p.get('team') for p in e.get('players', []) if p.get('team')})
+        ec['players'] = []
+        events.append(ec)
+    players = []
+    for p in sv.get('players', []):
+        ev_list = p.get('events') or []
+        team = p.get('team') or (ev_list[0].get('team') if ev_list else None) or (p.get('career_profile') or {}).get('current_team')
+        item = {
+            'id': p['id'],
+            'name': p['name'],
+            'maps': p.get('maps', 0),
+            'rating_estimate': p.get('rating_estimate'),
+            'mvp': p.get('mvp', 0),
+            'evp': p.get('evp', 0),
+            'event_count': len(ev_list),
+            'events': [],
+        }
+        if team:
+            item['team'] = team
+        if p.get('official_rank') is not None:
+            item['official_rank'] = p['official_rank']
+            if p.get('multi_tier_benchmarks'):
+                item['multi_tier_benchmarks'] = _strip_nulls(p['multi_tier_benchmarks'])
+        if p.get('weighted_honor_score') is not None:
+            item['weighted_honor_score'] = p['weighted_honor_score']
+        if p.get('identity_status') == 'ambiguous_name_split':
+            item['identity_status'] = p['identity_status']
+            item['source_ids'] = p.get('source_ids', [])
+        ss = p.get('side_splits') or {}
+        if ss.get('ct_side') and ss['ct_side'].get('rating') is not None:
+            item['side_splits'] = {
+                'ct_side': {'rating': ss['ct_side']['rating']},
+                't_side': {'rating': (ss.get('t_side') or {}).get('rating')},
+            }
+        if role_map.get(p['id']):
+            item['role_short'] = role_map[p['id']]
+        players.append(item)
+    res = {
+        '_partial_season': True,
+        'rows': sv.get('rows', 0),
+        'raw_source_events': sv.get('raw_source_events'),
+        'players': players,
+        'events': events,
+    }
+    _COMPACT_SEASON_CACHE[year] = res
+    return res
+
+
+def build_slim_role_season(year: str) -> dict:
+    with _CACHE_LOCK:
+        cached = _SLIM_ROLE_SEASON_CACHE.get(year)
+        if cached is not None:
+            return cached
+    rv = (ROLE_REPORT.get('seasons') or {}).get(year, {})
+    res = {
+        **{k: v for k, v in rv.items() if k != 'players'},
+        'players': [{k: v for k, v in p.items() if k not in _ROLE_DROP_KEYS} for p in rv.get('players', [])],
+    }
+    with _CACHE_LOCK:
+        if len(_SLIM_ROLE_SEASON_CACHE) >= 2:
+            for k in list(_SLIM_ROLE_SEASON_CACHE.keys()):
+                if k != '2026':
+                    _SLIM_ROLE_SEASON_CACHE.pop(k, None)
+                    break
+        _SLIM_ROLE_SEASON_CACHE[year] = res
+    return res
+
+
+def build_season_payload(year: str) -> dict:
+    return {
+        'year': year,
+        'season': build_slim_season(year),
+        'role_season': build_slim_role_season(year),
+    }
+
+
+def build_fast_bootstrap_payload(target_year: str, records: list) -> dict:
+    active_year = str(target_year or '2026')
+    if active_year not in DATA.get('seasons', {}):
+        active_year = '2026'
+    seasons = {
+        y: (build_slim_season(y) if y == active_year else build_compact_season(y))
+        for y in DATA.get('seasons', {})
+    }
+    role_years = list((ROLE_REPORT.get('seasons') or {}).keys())
+    roles_seasons = {}
+    for y in role_years:
+        if y == active_year:
+            roles_seasons[y] = build_slim_role_season(y)
+        else:
+            rmeta = get_role_season_meta(y)
+            if rmeta is None:
+                rv = (ROLE_REPORT.get('seasons') or {}).get(y, {})
+                rmeta = {k: v for k, v in rv.items() if k != 'players'}
+            roles_seasons[y] = {**rmeta, '_partial_season': True, 'players': []}
+    rep = get_model_report()
+    slim_report = {
+        **rep,
+        'hybrid_rankings': rep.get('hybrid_rankings', [])[:30],
+        'rankings': [
+            {
+                k: r[k]
+                for k in ('id', 'name', 'official_rank', 'maps', 'rating_estimate', 'mvp', 'evp', 'score', 'predicted_rank', 'hybrid_rank', 'hybrid_score')
+                if k in r
+            }
+            for r in rep.get('rankings', [])
+        ],
+    }
+    slim_sources = {k: v for k, v in SOURCES.items() if k != 'majors_archive'}
+    return {
+        '_partial': True,
+        'data': {'meta': DATA.get('meta'), 'seasons': seasons},
+        'report': slim_report,
+        'roles': {k: v for k, v in ROLE_REPORT.items() if k != 'seasons'} | {'seasons': roles_seasons},
+        'rules': RULES_CORPUS,
+        'ontology': ONTOLOGY,
+        'event_weights': EVENT_WEIGHTS,
+        'coverage': AUDIT,
+        'sources': slim_sources,
+        'records': records,
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
     def send(self, status, obj):
-        raw = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode()
+        raw = json.dumps(obj, ensure_ascii=False, allow_nan=False, default=_json_default).encode()
         try:
             self.send_response(status)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -508,10 +776,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {**provider_status(), 'years': list(DATA['seasons']), 'real_time_2026': False})
         if path == '/api/upcoming-events':
             return self.send(200, upcoming_catalog())
+        if path == '/api/season-events':
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            req_year = (qs.get('year', ['2026'])[0] or '2026').strip()
+            if req_year not in DATA.get('seasons', {}):
+                return self.send(404, {'error': 'Season not found'})
+            return self.send(200, season_replay_catalog(DATA, req_year))
         if path == '/api/history':
             return self.send(200, DATA)
         if path == '/api/model':
-            return self.send(200, json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8')))
+            return self.send(200, get_model_report())
         if path == '/api/roles':
             return self.send(200, ROLE_REPORT)
         if path == '/api/rules':
@@ -522,10 +796,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, SOURCES)
         if path == '/api/records':
             return self.send(200, {'records': get_records()})
+        if path == '/api/season':
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            req_year = (qs.get('year', [''])[0] or '').strip()
+            if req_year not in DATA.get('seasons', {}):
+                return self.send(404, {'error': 'Season not found'})
+            return self.send(200, build_season_payload(req_year))
         if path == '/api/bootstrap':
+            if (self.headers.get('X-Bootstrap-Mode') or '').lower() == 'fast':
+                req_year = (self.headers.get('X-Bootstrap-Year') or '2026').strip()
+                return self.send(200, build_fast_bootstrap_payload(req_year, get_records()))
             return self.send(200, {
                 'data': DATA,
-                'report': json.loads((ROOT / 'data/model-report.json').read_text(encoding='utf-8')),
+                'report': get_model_report(),
                 'roles': ROLE_REPORT,
                 'rules': RULES_CORPUS,
                 'ontology': ONTOLOGY,
@@ -547,7 +830,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(400, {'error': 'Request body size invalid'})
             body = json.loads(self.rfile.read(length).decode('utf-8'))
             if self.path == '/api/compare':
-                return self.send(200, compare(DATA, body))
+                return self.send(200, compare(DATA, body, role_report=ROLE_REPORT))
             if self.path == '/api/scenarios':
                 return self.send(200, scenarios(DATA, body))
             if self.path == '/api/roles/align':

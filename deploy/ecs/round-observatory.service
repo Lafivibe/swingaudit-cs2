@@ -1,0 +1,27 @@
+[Unit]
+Description=ROUND Observatory
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=round-observatory
+Group=round-observatory
+WorkingDirectory=/opt/round-observatory/current
+EnvironmentFile=/etc/round-observatory/app.env
+Environment=HOST=127.0.0.1 PORT=7860 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 ROUND_VISITOR_DATA_DIR=/var/lib/round-observatory/visitors ROUND_AGENT_CONCURRENCY=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ExecStart=/opt/round-observatory/venv/bin/python /opt/round-observatory/current/app.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+MemoryMax=1400M
+TasksMax=128
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/round-observatory /opt/round-observatory/current/data/completeness-report.json
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

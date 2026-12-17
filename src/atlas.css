@@ -3,33 +3,58 @@
    Warm cotton paper, sepia ink, two printing inks: T madder / CT prussian.
    Engraved map-plate hero, Chinese serif display, mono survey labels.
    ========================================================================== */
-@import '@fontsource/noto-serif-sc/500.css';
-@import '@fontsource/noto-serif-sc/700.css';
-@import '@fontsource/noto-serif-sc/900.css';
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@font-face {
+  font-family: 'Newsreader Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 
 :root {
-  --font-serif: 'Newsreader Variable', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
-  --font-serif-zh: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
-  --font-sans: 'Inter Tight Variable', 'HarmonyOS Sans SC', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
-  --font-display: 'Newsreader Variable', 'Noto Serif SC', serif;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace;
+  --font-serif: 'Newsreader Variable', 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-serif-zh: 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans: 'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'MiSans', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
 
   /* semantic remap: dossier.css used --ink for ground, --chalk for text */
-  --ink: #ece3d1;          /* cotton paper */
-  --ink-2: #e5dbc6;        /* paper, one fold darker */
-  --ink-3: #ddd1b9;
-  --chalk: #24201a;        /* sepia-black ink */
-  --line: #cdbfa5;         /* hairline rule */
-  --line-2: #a99b80;
-  --mute: #6f6656;
-  --paper: #f3ecdd;        /* lighter leaf for almanac */
-  --paper-2: #e9dfca;
-  --paper-line: #d3c6ab;
-  --paper-ink: #24201a;
+  --ink: #f4efe4;          /* cotton paper */
+  --ink-2: #ece4d3;        /* paper, one fold darker */
+  --ink-3: #e3d9c4;
+  --chalk: #201c17;        /* sepia-black ink */
+  --line: #dcd1bc;         /* hairline rule */
+  --line-2: #bfb299;
+  --mute: #706657;
+  --paper: #fbf8f1;        /* lighter leaf for almanac */
+  --paper-2: #efe7d8;
+  --paper-line: #dcd1bc;
+  --paper-ink: #201c17;
   --signal: #9e3b22;       /* madder / T ink */
   --signal-dim: rgba(158, 59, 34, .1);
   --ct: #2c4d69;           /* prussian / CT ink */
@@ -41,7 +66,7 @@
   --bg-card: var(--paper);
   --bg-input: #f6f0e3;
   --text-primary: var(--chalk);
-  --text-secondary: #463f34;
+  --text-secondary: #4a4236;
   --text-muted: var(--mute);
   --border-subtle: var(--line);
   --border-strong: var(--line-2);
@@ -65,19 +90,14 @@ body::before {
   display: none;
 }
 
-/* ---------- Variant-inspired Topographic Hydro-Ink Field (Warm Survey Atlas) ---------- */
+/* ---------- Static Zero-GPU Archival Paper Grid (Warm Survey Atlas) ---------- */
 .atlas-water-background {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background-color: #f7f1e3;
-}
-.atlas-water-background canvas {
-  width: 100%;
-  height: 100%;
-  opacity: 0.86;
+  background-color: var(--ink);
 }
 .atlas-water-background::after {
   content: '';
@@ -85,7 +105,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(169, 155, 128, 0.10) 1px, transparent 1px);
+    linear-gradient(to right, rgba(169, 155, 128, 0.11) 1px, transparent 1px);
   background-size:
     calc((min(100vw, 1540px) - 64px) / 12) 100%;
   background-position: center top;
@@ -101,15 +121,33 @@ p { color: var(--text-secondary); }
 small { color: var(--mute); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--signal); }
 
-/* ---------- header: a printed masthead, not a toolbar ---------- */
-.site-header { background: transparent !important; border-bottom: 1px solid var(--chalk); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* ---------- header: a crisp printed masthead ---------- */
+.site-header { background: rgba(244, 239, 228, 0.94) !important; border-bottom: 1px solid var(--chalk); backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+.finale-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 14px 20px;
+  align-items: center;
+  padding: 14px 20px;
+  margin: 18px 0 22px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.finale-strip-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.finale-strip-item small { font: 11px var(--font-mono); color: var(--mute); letter-spacing: .04em; }
+.finale-strip-item strong { font-size: 14px; color: var(--chalk); line-height: 1.4; }
+.finale-strip-cta { white-space: nowrap; }
+@media (max-width: 900px) {
+  .finale-strip { grid-template-columns: 1fr; }
+}
 .site-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; border-bottom: 1px solid var(--line); pointer-events: none; }
 .site-header { position: sticky; }
 .brand, .brand-mark { color: var(--chalk); }
 .brand-dot { color: var(--signal); }
 .brand-text strong { font-family: var(--font-serif); font-size: 23px; font-weight: 700; letter-spacing: .02em; font-style: italic; color: var(--chalk); }
 .brand-sub { font-family: var(--font-mono); letter-spacing: .04em; color: var(--text-secondary); font-weight: 600; }
-.site-header nav { background: transparent !important; border-left: 1px solid var(--line-2); }
+.site-header nav { background: transparent; border-left: 1px solid var(--line-2); }
 .site-header nav > a { color: var(--chalk); font-size: 14.5px; font-weight: 600; background: transparent !important; }
 .site-header nav > a:hover { color: var(--signal); background: rgba(158, 59, 34, 0.06) !important; }
 .site-header nav > a.active { color: var(--signal); font-weight: 800; background: transparent !important; }
@@ -241,7 +279,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .readout-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--signal); }
 .atlas-hero .hero-readout strong { font-family: var(--font-serif); font-style: italic; font-size: 40px; font-weight: 500; margin-top: 6px; }
 .readout-num { font-family: var(--font-serif); font-size: 92px; font-weight: 300; line-height: .9; color: var(--chalk); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; }
-.readout-meta { font-size: 12px; line-height: 1.45; white-space: nowrap; color: var(--mute); border-top: 1px solid var(--line-2); padding-top: 12px; margin-top: 10px; }
+.readout-meta { font-size: 12px; line-height: 1.5; color: var(--mute); border-top: 1px solid var(--line-2); padding-top: 12px; margin-top: 10px; font-variant-numeric: tabular-nums; }
 
 /* ---------- query: a written enquiry slip ---------- */
 .query-console { background: transparent; border-bottom: 1px solid var(--line); padding-top: 26px; padding-bottom: 22px; }
@@ -304,12 +342,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .zone-head h2 { font-family: var(--font-serif-zh); font-weight: 700; letter-spacing: 0; }
 .paper-zone .scope-bar label, .paper-zone .scope-bar > span { color: var(--mute); }
 .figure-layer { color: var(--mute); }
-.figure strong { font-family: var(--font-serif); font-weight: 300; font-size: 76px; color: var(--chalk); }
+.figure strong { font-family: var(--font-serif); font-weight: 300; font-size: 76px; color: var(--chalk); font-variant-numeric: lining-nums tabular-nums; }
 .figure > span:last-child { color: var(--text-secondary); }
 .paper-zone .podium-rank { color: var(--signal); }
 .paper-zone .podium-name { font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: 32px; }
 .paper-zone .podium-card:hover .podium-name { color: var(--signal); }
-.paper-zone .podium-rating, .paper-zone .podium-card:nth-child(2) .podium-rating { font-family: var(--font-serif); font-weight: 300; font-size: 86px; color: var(--chalk); }
+.paper-zone .podium-rating, .paper-zone .podium-card:nth-child(2) .podium-rating { font-family: var(--font-serif); font-weight: 300; font-size: 86px; color: var(--chalk); font-variant-numeric: lining-nums tabular-nums; }
 .paper-zone .podium-metrics { color: var(--mute); }
 .paper-zone th { background: rgba(243, 236, 221, 0.78) !important; color: var(--mute) !important; border-bottom: 1px solid var(--chalk) !important; text-transform: none; letter-spacing: .04em; }
 .paper-zone tbody tr:hover { background: rgba(158,59,34,.05); }
