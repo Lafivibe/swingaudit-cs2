@@ -59,6 +59,7 @@ def search_site_data(data, role_report, args):
             if query and query not in ' '.join(str(p.get(k) or '') for k in ('id','name','team')).casefold(): continue
             if (p.get('maps') or 0) < args.get('min_maps',0): continue
             rows=p.get('events') or []
+            if not rows and not query and p.get('cohort_tier') == 'extended_pro': continue
             evidence=[]
             for row in rows:
                 source={k:row.get(k) for k in ('source_file','source_url','sheet') if row.get(k)}

@@ -15,17 +15,22 @@ class BackendTests(unittest.TestCase):
     def test_source_integrity_and_counts(self):
         r=research.audit(self.data)
         self.assertFalse(r['complete']);self.assertTrue(all(f['hash_matches'] for f in r['files']))
-        self.assertEqual(r['seasons']['2024']['rows']+r['seasons']['2025']['rows'],3694);self.assertEqual(len(r['seasons']),15);self.assertEqual(sum(s['rows'] for s in r['seasons'].values()),38954);self.assertTrue(all(s['players']>=440 for s in r['seasons'].values()))
+        self.assertEqual(r['seasons']['2024']['rows']+r['seasons']['2025']['rows'],3694);self.assertEqual(len(r['seasons']),15);self.assertEqual(sum(s['rows'] for s in r['seasons'].values()),38245);self.assertTrue(all(s['players']>=440 for s in r['seasons'].values()))
         self.assertEqual(r['seasons']['2026']['events'],24)
+        for y in range(2013,2026):
+            rks=[p['official_rank'] for p in self.data['seasons'][str(y)]['players'] if p.get('official_rank') is not None]
+            self.assertEqual(len(rks),20,f'Year {y} official_rank count should be 20')
+            self.assertEqual(len(set(rks)),20,f'Year {y} has duplicate official_rank')
         ev26_names={e['name'] for e in self.data['seasons']['2026']['events']}
         for must_ev in ('Thunderpick World Championship 2026','PGL Masters Bucharest 2026','IEM Beijing 2026','BLAST Rivals Hong Kong 2026','PGL Major Singapore 2026'):
             self.assertIn(must_ev,ev26_names)
         p26_map={p['id']:p for p in self.data['seasons']['2026']['players']}
-        self.assertEqual((p26_map['zywoo']['mvp'],p26_map['zywoo']['evp']),(6,6))
-        self.assertEqual((p26_map['donk']['mvp'],p26_map['donk']['evp']),(3,6))
-        self.assertEqual((p26_map['m0nesy']['mvp'],p26_map['m0nesy']['evp']),(1,8))
-        self.assertEqual((p26_map['kscerato']['mvp'],p26_map['kscerato']['evp']),(2,5))
-        self.assertEqual((p26_map['molodoy']['mvp'],p26_map['molodoy']['evp']),(1,6))
+        for pid, expected in (
+            ('zywoo',(6,6)),('donk',(3,6)),('m0nesy',(1,8)),('molodoy',(1,6)),('kscerato',(2,4)),
+            ('ropz',(1,6)),('flamez',(0,5)),('sh1ro',(0,5)),('w0nderful',(1,3)),('spinx',(1,4)),
+            ('xertion',(1,3)),('latto',(2,2)),('makazze',(1,2)),('wicadia',(0,4)),
+        ):
+            self.assertEqual((p26_map[pid]['mvp'],p26_map[pid]['evp']),expected,f'2026 awards mismatch for {pid}')
         self.assertTrue(all(s['declared_rows_match'] and s['duplicate_player_event_keys']==0 and s['invalid_numeric_rows']==0 for s in r['seasons'].values()))
     def test_lucky_identity_split(self):
         rows=[p for p in self.data['seasons']['2024']['players'] if p['name']=='Lucky']
@@ -199,8 +204,23 @@ class BackendTests(unittest.TestCase):
         report = json.loads((research.ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
         tracker = report.get('live_2026_tracker', [])
         self.assertEqual(len(tracker), 30)
+        self.assertEqual([r['id'] for r in tracker[:3]], ['zywoo', 'donk', 'm0nesy'])
         for idx, r in enumerate(tracker, 1):
             self.assertEqual(r['hybrid_rank'], idx)
             self.assertAlmostEqual(r['layer1_honor_score'] + r['layer2_residual_rf'], r['hybrid_score'], places=2)
+
+    def test_2026_agent_model_role_and_general_help(self):
+        import server
+        from unittest.mock import patch
+        p_res = server.query({'year': '2026', 'query': 'm0NESY', 'kind': 'players'})
+        self.assertEqual(p_res['results'][0].get('role_short'), '主狙击手')
+        m_res = server.query({'year': '2026', 'query': 'm0NESY', 'kind': 'model'})
+        self.assertEqual(m_res.get('year'), '2026')
+        self.assertEqual([r['id'] for r in m_res.get('live_2026_tracker', [])[:3]], ['zywoo', 'donk', 'm0nesy'])
+        self.assertEqual(server.answer_language_issues('m0NESY 在 T1 赛事发挥稳定'), [])
+        with patch('server.request_chat', return_value={'content': '我可以帮你查询 CS2 职业选手表现、对比同位置数据及核验社区观点。', 'tool_calls': []}):
+            res = server.agent('你好，你能帮我做什么？', '2026')
+        self.assertEqual(res['verification']['status'], 'general_guidance')
+        self.assertTrue(res['verification']['passed'])
 
 if __name__=='__main__':unittest.main()

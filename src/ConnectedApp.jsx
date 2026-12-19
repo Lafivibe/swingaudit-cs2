@@ -140,8 +140,8 @@ async function api(path, body, signal, extraHeaders) {
     signal
   });
   let out;
-  try { out = await res.json(); } catch { throw Error('后端未启动或返回无效数据，请检查服务后重试。'); }
-  if (!res.ok) throw Error(out.error || '数据请求失败');
+  try { out = await res.json(); } catch { throw Error(`服务返回异常（HTTP ${res.status}），请稍后重试。`); }
+  if (!res.ok) throw Error(out.error || `数据请求失败（HTTP ${res.status}）`);
   return out;
 }
 
@@ -559,10 +559,11 @@ function Agent({ verify: verifyProp = false }) {
     () => buildLivePageContext({ path, year, metric, pair, eventQuery, season, bundle, uiContext }),
     [path, year, metric, pair, eventQuery, season, bundle, uiContext]
   );
-  const [draft, updateDraft, storageError] = useConversationStore(`${routeScope}:${year}`, { q: prompt || pageCtx.defaultQuestion, result: null });
+  const [draft, updateDraft, storageError] = useConversationStore(`floating:${year}`, { q: prompt || pageCtx.defaultQuestion, result: null });
   const { q, result } = draft;
   const setQ = q => updateDraft({ q });
   const [busy, setBusy] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(() => Boolean(draft.editingOpen || !draft.result));
   const [expanded, setExpanded] = useState(false);
@@ -591,8 +592,14 @@ function Agent({ verify: verifyProp = false }) {
   useEffect(() => () => { request.current?.abort(); request.current = null; }, []);
   useEffect(() => {
     request.current?.abort(); request.current = null;
-    setBusy(false); setError(''); setExpanded(false); setEditing(Boolean(draft.editingOpen || !draft.result));
-  }, [year, routeScope]);
+    setBusy(false); setElapsedSec(0); setError(''); setExpanded(false); setEditing(Boolean(draft.editingOpen || !draft.result));
+  }, [year]);
+  useEffect(() => {
+    if (!busy) { setElapsedSec(0); return; }
+    const start = Date.now();
+    const id = setInterval(() => setElapsedSec(Math.max(1, Math.floor((Date.now() - start) / 1000))), 1000);
+    return () => clearInterval(id);
+  }, [busy]);
   useEffect(() => {
     setSelectedSnippet(null);
     document.querySelectorAll('[data-agent-selected="true"]').forEach(el => el.removeAttribute('data-agent-selected'));
@@ -916,17 +923,17 @@ function Agent({ verify: verifyProp = false }) {
                 <span className="agent-field-label">{verify ? '需要核对的主张' : '分析问题'}</span>
                 <textarea ref={questionField} aria-label={verify ? '需要核对的主张' : '分析问题'} rows={2} value={q} maxLength={4000} disabled={busy}
                   onChange={e => setQ(e.target.value)}
-                  onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.nativeEvent.isComposing && q.trim() && !busy) { e.preventDefault(); e.currentTarget.form.requestSubmit(); } }} />
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && q.trim() && !busy) { e.preventDefault(); e.currentTarget.form.requestSubmit(); } }} />
               </label>
               <div className="agent-submit-row">
-                <small>Ctrl / ⌘ + Enter 提交</small>
+                <small>Enter 提交 · Shift + Enter 换行</small>
                 {busy ? <button type="button" className="btn" onClick={e => { e.preventDefault(); cancel(); }}>取消分析</button> :
                   <button className="btn primary" disabled={!q.trim()}>{verify ? '求证并查看来源' : '查询与分析'} <ArrowRight size={15} /></button>}
               </div>
             </form>}
           </div>
           {storageError && <p role="status" className="agent-storage-note">{storageError}</p>}
-          {busy && <p role="status" className="agent-loading">正在查询比赛记录并生成分析…</p>}
+          {busy && <p role="status" className="agent-loading">正在查询比赛记录并生成分析{elapsedSec > 0 ? `（已用时 ${elapsedSec}s，通常需 8–20 秒）` : ''}…</p>}
           {error && <p role="alert" className="error agent-error">{error}</p>}
           {!result && !busy && !error && <p className="agent-start-hint">从一个具体问题开始，结论将附上可查阅的数据来源。</p>}
           {result && <section className="agent-result" aria-label="分析结果">
@@ -1008,8 +1015,8 @@ function Home() {
     [bundle]
   );
   const quickQuestions = [
-    '“ZywOo 2026 全年 6 座 MVP 与 1.38 Rating 已经锁死年度第一，donk 凭 1.36 Rating 根本追不上”？',
-    '“molodoy 凭 PGL 新加坡 Major 冠军 + 1.44 Rating MVP 能否在 2026 年终前五反超 m0NESY”？',
+    '“ZywOo 2026 全年 6 座 MVP 与 1.38 Rating 已经锁死年度第一，donk 凭 1.35 Rating 根本追不上”？',
+    '“m0NESY 凭科隆 Major MVP 与创纪录的 8 个 EVP，2026 能否稳居年度 Top 3，压过 molodoy 和 KSCERATO”？',
     '“KSCERATO 年底连夺 Thunderpick 与香港对抗赛两座 MVP 并圆梦 Major，今年排前几”？',
     '“ropz 和 sh1ro 纯靠残局卖队友保枪刷 K/D，没有大C带飞就是混荣誉的体系老六”？'
   ];
@@ -1075,7 +1082,7 @@ function Home() {
           </div>
           <div className="finale-strip-item">
             <small>2026 全年 24 站封盘</small>
-            <strong>ZywOo 6 MVP / donk 1.36 / KSCERATO 2 MVP / molodoy Major MVP</strong>
+            <strong>ZywOo 6 MVP · donk 1.35 · m0NESY 8 EVP + 科隆 Major MVP · molodoy 新加坡 Major MVP</strong>
           </div>
           <div className="finale-strip-item">
             <small>HLTV 2026 Top 20</small>
@@ -1445,6 +1452,7 @@ function Verify() {
     if (initialRestored) updateDraft({ q: initialRestored.question, turns: [initialRestored], activeTurnIdx: 0 });
   }, [restored]);
   const [busy, setBusy] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [pendingQ, setPendingQ] = useState('');
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -1458,8 +1466,14 @@ function Verify() {
   useEffect(() => () => { request.current?.abort(); request.current = null; }, []);
   useEffect(() => {
     request.current?.abort(); request.current = null;
-    setBusy(false); setError(''); setExpanded(false); setCopyStatus('');
+    setBusy(false); setElapsedSec(0); setError(''); setExpanded(false); setCopyStatus('');
   }, [year]);
+  useEffect(() => {
+    if (!busy) { setElapsedSec(0); return; }
+    const start = Date.now();
+    const id = setInterval(() => setElapsedSec(Math.max(1, Math.floor((Date.now() - start) / 1000))), 1000);
+    return () => clearInterval(id);
+  }, [busy]);
   useEffect(() => {
     if (prompt) {
       setQ(prompt);
@@ -1577,7 +1591,7 @@ function Verify() {
                     placeholder="输入您想核实的社区争议观点，例如：某位选手是否只会打弱队、0 个 MVP 为什么能进年度前 3、保枪对 Rating 3.0 的影响…"
                     onChange={e => setQ(e.target.value)}
                     onKeyDown={e => {
-                      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.nativeEvent.isComposing && q.trim() && !busy) {
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && q.trim() && !busy) {
                         e.preventDefault();
                         e.currentTarget.form.requestSubmit();
                       }
@@ -1587,7 +1601,7 @@ function Verify() {
               </div>
               <div className="verify-composer-foot">
                 <p className="verify-honest-rule">
-                  查证原则：若某项细分数据暂未收录或参赛场次较少，将如实提示“暂无足够比赛记录”，不会凭空猜测。支持 Ctrl / ⌘ + Enter 快捷提交。
+                  查证原则：若某项细分数据暂未收录或参赛场次较少，将如实提示“暂无足够比赛记录”，不会凭空猜测。支持 Enter 直接提交（Shift + Enter 换行）。
                 </p>
                 <div className="verify-composer-actions">
                   {turns.length > 0 && !busy && (
@@ -1597,7 +1611,7 @@ function Verify() {
                     <button type="button" className="btn" onClick={cancel}>取消分析</button>
                   )}
                   <button className="btn primary verify-submit-btn" disabled={busy || !q.trim()}>
-                    {busy ? '正在查询比赛记录并生成分析…' : '核实主张并查看来源'} {!busy && <ArrowRight size={16} />}
+                    {busy ? `正在查询比赛记录并生成分析${elapsedSec > 0 ? `（${elapsedSec}s）` : ''}…` : '核实主张并查看来源'} {!busy && <ArrowRight size={16} />}
                   </button>
                 </div>
               </div>

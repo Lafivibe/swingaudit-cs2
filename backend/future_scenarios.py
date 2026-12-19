@@ -515,6 +515,7 @@ def simulate_season_replay(data: dict, body: dict, today=None) -> dict:
                         'award': r['award'],
                         'award_raw': r['award'],
                         'award_order': 1 if r['award'] == 'MVP' else (2 if r['award'] == 'EVP' else 0),
+                        'source_weight': meta['weight'],
                         'provenance': 'if_rewrite',
                     }
             else:

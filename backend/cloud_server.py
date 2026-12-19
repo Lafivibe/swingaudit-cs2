@@ -20,6 +20,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 import urllib.parse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -289,6 +290,7 @@ class CloudHandler(server.Handler):
             pass
 
     def send(self, status, obj):
+        self._last_status = status
         raw = json.dumps(obj, ensure_ascii=False, allow_nan=False, default=server._json_default).encode('utf-8')
         gz = gzip.compress(raw, compresslevel=6) if len(raw) > 4096 else None
         self._send_bytes(status, raw, gz)
@@ -339,18 +341,46 @@ class CloudHandler(server.Handler):
         finally:
             VISITOR_SESSION.reset(token)
 
+    def _is_allowed_post_origin(self) -> bool:
+        origin = (self.headers.get('Origin') or '').strip()
+        if not origin:
+            return True
+        parsed = urllib.parse.urlparse(origin)
+        if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+            return False
+        host = (self.headers.get('Host') or '').strip()
+        proto = (self.headers.get('X-Forwarded-Proto') or 'http').split(',')[0].strip().lower()
+        if host and origin.lower() in (f'{proto}://{host}'.lower(), f'http://{host}'.lower(), f'https://{host}'.lower()):
+            return True
+        hostname = (parsed.hostname or '').lower()
+        if hostname in ('127.0.0.1', 'localhost'):
+            return True
+        if hostname.endswith('.ms.show') or hostname == 'modelscope.cn' or hostname.endswith('.modelscope.cn'):
+            return True
+        return False
+
     def do_POST(self):
         token = VISITOR_SESSION.set(self._extract_visitor_id())
         acquired = False
+        is_agent = self.path == '/api/agent'
+        t0 = time.monotonic() if is_agent else 0.0
+        self._last_status = None
         try:
-            if self.path == '/api/agent':
+            if not self._is_allowed_post_origin():
+                return self.send(403, {'error': 'Origin rejected'})
+            if is_agent:
                 acquired = AGENT_SEMAPHORE.acquire(blocking=False)
                 if not acquired:
+                    print('[agent] status=429 reason=concurrency_limit', flush=True)
                     return self.send(429, {'error': '当前在线求证请求较多，请稍候几秒再试。'})
+            # Origin already validated above; strip before delegating to local-only server.Handler
             if 'Origin' in self.headers:
                 del self.headers['Origin']
             return super().do_POST()
         finally:
+            if is_agent:
+                elapsed = round(time.monotonic() - t0, 2)
+                print(f'[agent] status={self._last_status or "unknown"} elapsed={elapsed}s', flush=True)
             if acquired:
                 AGENT_SEMAPHORE.release()
             VISITOR_SESSION.reset(token)

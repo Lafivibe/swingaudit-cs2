@@ -160,6 +160,18 @@ class CloudServerTests(unittest.TestCase):
             records_b = json.loads(res.read().decode('utf-8'))['records']
             self.assertEqual(records_b, [])
 
+        # Untrusted cross-site Origin must be rejected with 403 across all POST routes
+        req_evil = urllib.request.Request(
+            self.base + '/api/records',
+            data=rec_body,
+            headers={'Content-Type': 'application/json', 'Origin': 'https://evil.example'},
+            method='POST',
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req_evil, timeout=10)
+        self.assertEqual(ctx.exception.code, 403)
+        ctx.exception.close()
+
 
 
     def test_env_secret_injection_into_lab_provider(self):

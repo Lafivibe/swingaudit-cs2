@@ -44,7 +44,8 @@ def compute_player_honor_breakdown(p, weights_cfg):
 
     for r in p.get('events', []):
         tier = r.get('tier', '大型赛事')
-        w = float(tier_w.get(tier, 0.50))
+        sw = r.get('source_weight')
+        w = float(sw) if isinstance(sw, (int, float)) and sw > 0 else float(tier_w.get(tier, 0.50))
         aw_p = float(award_pts.get(r.get('award', '无'), 0.0))
         pl_p = float(place_pts.get(r.get('team_place', '小组淘汰'), 0.0))
         rat = float(r['rating']) if r.get('rating') is not None else 1.0
@@ -115,16 +116,18 @@ def compute_player_honor_breakdown(p, weights_cfg):
         'key_events': sorted(event_details, key=lambda x: -x['weighted_points'])[:6]
     }
 
+HONOR_SCALE_GAMMA = 0.72
+
+
 def residual_features(p, breakdown):
-    """6 features X_i for Layer 2 residual correction f_theta(X_i)."""
+    """5 non-collinear performance & opponent-difficulty features X_i for Layer 2 residual correction f_theta(X_i)."""
     overall = p.get('rating_estimate') or 1.0
     return [
         overall - 1.08,                                # 1. 整体表现超出基准线幅度
         breakdown['elite_rating'] - 1.08,              # 2. Major/超精/精英级硬仗表现差值
         breakdown['hard_match_delta'],                 # 3. 强敌 (vs Top 5/10) 与高压对抗差值
         min(180.0, float(breakdown['high_tier_maps'])) / 120.0,  # 4. 大型及以上赛事有效样本量
-        float(p.get('mvp', 0)) * 1.6 + float(p.get('evp', 0)) * 0.75,  # 5. 荣誉厚度修正项
-        float(len(p.get('events', []))) / 15.0         # 6. 全年参赛站数覆盖度
+        float(len(p.get('events', []))) / 15.0         # 5. 全年参赛站数覆盖度
     ]
 
 def _evaluate_ranking(sorted_rows):
@@ -153,11 +156,14 @@ def fit_and_predict_hybrid(train_players, test_players, weights_cfg=None):
     raw_train = np.array([b['raw_honor'] for b in train_bd], dtype=float)
     raw_test = np.array([b['raw_honor'] for b in test_bd], dtype=float)
 
-    # Scale Layer 1 honor baseline onto the same [0, 20] target scale using training 98th percentile
+    # Monotonic concave calibration maps heavy-tailed honor scores onto the [0, 20] rank scale
+    # without creating artificial negative saturation residuals for #1-#3 superstars.
+    f_train = np.power(np.maximum(0.0, raw_train), HONOR_SCALE_GAMMA)
+    f_test = np.power(np.maximum(0.0, raw_test), HONOR_SCALE_GAMMA)
     mask_ranked = y_train > 0
-    scale_ref = float(np.sum(raw_train[mask_ranked] * y_train[mask_ranked]) / np.sum(raw_train[mask_ranked] ** 2)) if np.any(mask_ranked) else 0.25
-    s_base_train = raw_train * scale_ref
-    s_base_test = raw_test * scale_ref
+    scale_ref = float(np.sum(f_train[mask_ranked] * y_train[mask_ranked]) / np.sum(f_train[mask_ranked] ** 2)) if np.any(mask_ranked) else 0.25
+    s_base_train = f_train * scale_ref
+    s_base_test = f_test * scale_ref
 
     # Residual target on training set: r_i = S_i - S_{i, base}
     residual_train = y_train - s_base_train
@@ -167,7 +173,7 @@ def fit_and_predict_hybrid(train_players, test_players, weights_cfg=None):
 
     models = {
         'ridge': make_pipeline(StandardScaler(), Ridge(alpha=15.0, random_state=42)),
-        'rf': RandomForestRegressor(n_estimators=200, min_samples_leaf=3, max_depth=5, random_state=42, n_jobs=1),
+        'rf': RandomForestRegressor(n_estimators=200, min_samples_leaf=4, max_depth=4, random_state=42, n_jobs=1),
         'gbr': GradientBoostingRegressor(n_estimators=80, learning_rate=0.05, max_depth=3, min_samples_leaf=4, random_state=42)
     }
 
@@ -204,7 +210,6 @@ def fit_and_predict_hybrid(train_players, test_players, weights_cfg=None):
         ('elite_tier_excess', 'Major/超精/精英赛硬仗表现'),
         ('hard_opponent_delta', '对阵 Top 5/10 强敌抗压差值'),
         ('high_tier_sample_maps', '高级别赛事样本图数保障'),
-        ('award_density', 'MVP / EVP 荣誉密度修正'),
         ('season_event_depth', '全年参赛站数深度')
     ]
 
@@ -421,7 +426,6 @@ def train():
             'elite_tier_excess',
             'hard_opponent_delta',
             'high_tier_sample_maps',
-            'award_density',
             'season_event_depth'
         ],
         'tier_weights': weights_cfg['tier_weights'],

@@ -59,6 +59,12 @@
 - **PGL Masters Bucharest 2026**（2026-10-24..2026-10-31，HLTV #8050）：https://www.hltv.org/events/8050/pgl-masters-bucharest-2026 、https://www.hltv.org/news/45920/the-evps-and-all-stars-of-pgl-masters-bucharest
 - **IEM Beijing 2026**（2026-11-02..2026-11-08，HLTV #8245）：https://www.hltv.org/events/8245/iem-beijing-2026 、https://www.hltv.org/news/45948/the-evps-and-all-stars-of-iem-beijing-2026
 - **BLAST Rivals Hong Kong 2026 / Season 2**（2026-11-11..2026-11-15，HLTV #8251）：https://www.hltv.org/events/8251/blast-rivals-2026-season-2 、https://www.hltv.org/news/45998/the-evps-and-all-stars-of-blast-rivals-2026-season-2
-- **PGL Major Singapore 2026**（2026-11-24..2026-12-13，HLTV #8315）：https://www.hltv.org/events/8315/pgl-major-singapore-2026 、https://www.hltv.org/news/46244/molodoy-claims-pgl-major-singapore-mvp-medal （截至 2026-12-17 HLTV 尚未公布本届 Major 官方 EVP，暂仅计入官方 MVP `molodoy`）
+- **PGL Major Singapore 2026**（2026-11-24..2026-12-13，HLTV #8302）：https://www.hltv.org/events/8302/pgl-major-singapore-2026 、https://www.hltv.org/news/46244/molodoy-claims-pgl-major-singapore-mvp-medal （截至 2026-12-17 HLTV 尚未公布本届 Major 官方 EVP，暂仅计入官方 MVP `molodoy`）
 - **Valve Regional Standings (VRS) 2026-12-07**：https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/live/2026/standings_global_2026_12_07.md
+- **HTPM 4.5 2026 全年 24 站权威校准快照**（`SHISGAY114514/hltv-top20-predictor@9cc14a4`，发布于 2026-12-15，本地审计归档与 SHA-256 清单位于 `data/source-audit/htpm-2026/`）：
+  - 代码许可：MIT；2026 逐图主赛数据 `stage_maps.csv.gz` 改编自 `ektarr/counter-strike-pro-matches`（CC BY-SA 4.0，保留原作者与改动署名）；
+  - 24 站赛事参考权重百分比源自 `@BLUM.《2026 加权个人荣誉积分》`；
+  - 全年 24 站 MVP 与 124 项官方 EVP 顺位源自 HLTV 官方颁奖与 EVP 文章（`award_snapshot.json`、`evp_orders_2026.json`）；
+  - 58 名重点选手年度与对阵 Top 5/10/20/30/50 拆分源自 HLTV 数据库快照（`aggregate_snapshot.json`，截至 2026-11-17）；
+  - 阶段细分 Rating 参考 `MartisLaw`（完美世界竞技平台，`published_stage_ratings.json`，截至 2026-11-17）及 PGL Major Singapore 2026 全部 102 张地图实测（`singapore_maps.csv`，来源 HLTV `#8302` / Dust2.us）。
 
