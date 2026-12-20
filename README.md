@@ -2,7 +2,7 @@
 
 面向 CS/CS2 职业赛事的选手评价、年度排名预测、**2026 全年 24 站 If 线复盘**与受控工具调用 AI 求证工作台。前端采用 **React / Vite**（暖棉纸出版主题与路由懒加载），后端采用 **Python / SQLite**（分年 Gzip 切片与有界 LRU 懒加载，云端常驻内存低至百兆级）。
 
-> **在线入口**：[独立工作台](https://lafivibe-swingaudit-cs2.ms.show/) · [魔搭创空间](https://www.modelscope.cn/studios/Lafivibe/swingaudit-cs2?mode=full)
+> **在线部署**：已部署至自有云服务器，独立域名审核通过后将在此公开访问地址。
 
 ## 核心功能
 
@@ -61,7 +61,7 @@ npm test        # 运行全部 86 项离线单元测试
 ```
 
 - **单端口云端入口**：`app.py` / `backend/cloud_server.py` 监听 `0.0.0.0:7860`，同源托管 `dist/` 与 `/api/*`（Gzip 缓存、访客 SQLite 会话隔离、并发信号量与全 `POST` 同源校验）。
-- **部署方案**：支持容器化部署（`Dockerfile`，适用魔搭创空间等平台）与原生 `systemd + Nginx` 部署（见 [deploy/ecs/README.md](deploy/ecs/README.md)）；`deploy/ecs/package_release.py` 仅打包运行所需的 `dist/` 与 `data/runtime/` 切片，自动排除密钥、本地数据库与大体积单体 JSON。
+- **部署方案**：支持容器化部署（`Dockerfile`）与原生 `systemd + Nginx` 部署（见 [deploy/ecs/README.md](deploy/ecs/README.md)）；`deploy/ecs/package_release.py` 仅打包运行所需的 `dist/` 与 `data/runtime/` 切片，自动排除密钥、本地数据库与大体积单体 JSON。
 - **可选测试**：`npm run test:browser`（需另行安装 Playwright 并启动前后端）、`npm run test:agent`（会调用已配置的在线模型）。
 
 ## 项目结构

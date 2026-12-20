@@ -121,14 +121,14 @@ class CloudServerTests(unittest.TestCase):
             cloud_server.STATIC_FILE_CACHE.pop(str(file), None)
 
     def test_cross_origin_post_and_visitor_isolation(self):
-        # Simulate ModelScope Studio *.ms.show Origin header on POST /api/compare and /api/records
+        # Same-origin POST /api/compare and /api/records
         compare_body = json.dumps({'year': '2025', 'players': ['donk', 'zywoo'], 'metric': 'overall'}).encode('utf-8')
         req_cmp = urllib.request.Request(
             self.base + '/api/compare',
             data=compare_body,
             headers={
                 'Content-Type': 'application/json',
-                'Origin': 'https://xihucuyudaichi-swingaudit-cs2.ms.show',
+                'Origin': self.base,
             },
             method='POST',
         )
@@ -144,7 +144,7 @@ class CloudServerTests(unittest.TestCase):
             data=rec_body,
             headers={
                 'Content-Type': 'application/json',
-                'Origin': 'https://xihucuyudaichi-swingaudit-cs2.ms.show',
+                'Origin': self.base,
                 'X-Demo-Session': 'visitor_alpha_1234',
             },
             method='POST',
@@ -160,17 +160,18 @@ class CloudServerTests(unittest.TestCase):
             records_b = json.loads(res.read().decode('utf-8'))['records']
             self.assertEqual(records_b, [])
 
-        # Untrusted cross-site Origin must be rejected with 403 across all POST routes
-        req_evil = urllib.request.Request(
-            self.base + '/api/records',
-            data=rec_body,
-            headers={'Content-Type': 'application/json', 'Origin': 'https://evil.example'},
-            method='POST',
-        )
-        with self.assertRaises(urllib.error.HTTPError) as ctx:
-            urllib.request.urlopen(req_evil, timeout=10)
-        self.assertEqual(ctx.exception.code, 403)
-        ctx.exception.close()
+        # Untrusted cross-site Origins (including legacy .ms.show) must be rejected with 403 across all POST routes
+        for bad_origin in ('https://evil.example', 'https://lafivibe-swingaudit-cs2.ms.show'):
+            req_evil = urllib.request.Request(
+                self.base + '/api/records',
+                data=rec_body,
+                headers={'Content-Type': 'application/json', 'Origin': bad_origin},
+                method='POST',
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(req_evil, timeout=10)
+            self.assertEqual(ctx.exception.code, 403)
+            ctx.exception.close()
 
 
 

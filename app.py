@@ -1,4 +1,4 @@
-"""Root entrypoint for ModelScope Studio / Hugging Face Spaces / Docker (0.0.0.0:7860)."""
+"""Root cloud/container entrypoint (0.0.0.0:7860)."""
 from __future__ import annotations
 
 import shutil

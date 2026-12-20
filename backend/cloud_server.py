@@ -1,4 +1,4 @@
-"""Cloud container entrypoint for ModelScope Studio / Docker (0.0.0.0:7860).
+"""Single-port production server entrypoint (0.0.0.0:7860).
 
 Serves compiled static frontend (dist/) and all /api/* routes from a single port,
 keeping backend/server.py and backend/lab_provider.py untouched.
@@ -354,8 +354,6 @@ class CloudHandler(server.Handler):
             return True
         hostname = (parsed.hostname or '').lower()
         if hostname in ('127.0.0.1', 'localhost'):
-            return True
-        if hostname.endswith('.ms.show') or hostname == 'modelscope.cn' or hostname.endswith('.modelscope.cn'):
             return True
         return False
 
