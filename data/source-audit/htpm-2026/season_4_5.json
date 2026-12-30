@@ -1,0 +1,43 @@
+{
+  "version": "HTPM-4.5",
+  "released_on": "2026-12-15",
+  "cutoff": "2026-12-13",
+  "reference_snapshot": "36985ce4e8239e62",
+  "reference_fingerprint": "3c3de1aff232b42a38a038f5f059d5b27ef1721cedd0c5a65fdd00448f519fd4",
+  "singapore_sha256": {
+    "event.json": "3eaa36538a123d43f20c43e349b464d1a1a5a4c7602418d6cb69aaf5b73e858b",
+    "maps.csv": "4ff5aa16eaaef1caced59c9ced1110a7d07f7fbc01edf337d895375732f95103",
+    "matches.csv": "825927a4586c4f5b443e6d49fe36d24b4b954364e80b7be6b4c091ba5e3d2b05"
+  },
+  "tier_shares": {"Major": 0.30, "Super-elite": 0.15, "Elite": 0.27, "Big": 0.23, "Medium": 0.05},
+  "tier_overrides": {"PGL Cluj-Napoca 2026": "Elite"},
+  "resume_shrink": 0.25,
+  "within_tier_reference_share": 0.50,
+  "reference_source": "@BLUM. 2026 加权个人荣誉积分 · 仅取赛事权重列，按新五档在档内归一化",
+  "reference_percent": {
+    "IEM Cologne Major 2026": 100,
+    "PGL Major Singapore 2026": 100,
+    "IEM Kraków 2026": 90,
+    "Esports World Cup 2026": 77,
+    "PGL Cluj-Napoca 2026": 75,
+    "BLAST Open Rotterdam 2026": 73,
+    "BLAST Open Porto 2026": 72,
+    "ESL Pro League Season 24": 71,
+    "BLAST Rivals 2026 Season 2": 69,
+    "PGL Masters Bucharest 2026": 66,
+    "IEM Rio 2026": 65,
+    "IEM Beijing 2026": 57,
+    "BLAST Rivals 2026 Season 1": 53,
+    "PGL Astana 2026": 45,
+    "StarLadder StarSeries Fall 2026": 40,
+    "IEM Atlanta 2026": 39,
+    "ESL Pro League Season 23 Finals": 37,
+    "BLAST Bounty 2026 Season 1 Finals": 35,
+    "Thunderpick World Championship 2026": 34,
+    "FISSURE Playground 3": 32,
+    "CS Asia Championships 2026": 30,
+    "BLAST Bounty 2026 Season 2 Finals": 23,
+    "PGL Bucharest 2026": 20,
+    "XSE Pro League Guangzhou 2026": 15
+  }
+}

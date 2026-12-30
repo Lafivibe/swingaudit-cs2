@@ -35,6 +35,10 @@ export function LibraryPage({ context, ui }) {
   const totalRows = Object.values(a?.seasons || {}).reduce((n, s) => n + (s.rows || 0), 0);
   const totalPlayers = Object.values(a?.seasons || {}).reduce((n, s) => n + (s.players || 0), 0);
   const events2026 = a?.seasons?.['2026']?.events || 24;
+  const rev2026 = bundle?.report?.official_top20_2026 || bundle?.sources?.official_top20_2026 || null;
+  const revRange2026 = rev2026?.revealed_range || '#20–#14';
+  const revCount2026 = rev2026?.revealed_count ?? (rev2026?.entries?.length || 7);
+  const syncSt = bundle?.sync_status || null;
 
   const featureCards = [
     {
@@ -62,8 +66,17 @@ export function LibraryPage({ context, ui }) {
         <h2>收录范围与更新说明</h2>
         <p>
           本站汇集 2012–2026 共 15 个赛季的职业赛事选手数据、历年 HLTV 官方 Top 20 荣誉档案、25 届 Major 决赛记录与 Valve 官方战队积分。
-          2026 赛季全部 {events2026} 站核心赛事已于 2026-12-13（PGL Major Singapore 2026）收官，HLTV 官方 2026 Top 20 将于 2026-12-23 起陆续揭晓（最近同步日期：{bundle.data.meta.updated_at || bundle.data.meta.retrieved_at}）。
+          2026 赛季全部 {events2026} 站核心赛事及 PGL Major Singapore 2026 全部 9 位官方 EVP 已完整收录，HLTV 官方 2026 Top 20 已同步揭晓 {revRange2026}（{revCount2026}/20，最近数据日期：{bundle.data.meta.updated_at || bundle.data.meta.retrieved_at}）。
         </p>
+        {syncSt && (
+          <div className="info-card" style={{ marginBottom: 18 }}>
+            <h4>合规开放上游每日自动同步机制</h4>
+            <p>
+              通过 GitHub Actions 每日定时（北京时间 00:30）检查并同步四条合规开放上游：<b>Valve 官方 VRS GitHub 仓</b>（当前快照 {syncSt.vrs_snapshot_date || '2026-12-07'}）、<b>Liquipedia MediaWiki API</b>（HLTV Top 20 揭晓表）、<b>HLTV robots.txt 放行 news-sitemap.xml</b> 与<b>开源 HTPM 仓</b>；仅在有实质更新且全量单元测试通过后离线重建 12 MB 运行切片并可选平滑热更新至云服务器，绝不爬取受限统计页或绕过人机校验。
+              {syncSt.last_checked_beijing ? ` 最近检查时间：${syncSt.last_checked_beijing}。` : ''}
+            </p>
+          </div>
+        )}
         <h3>四大核心资料板块</h3>
         <div className="rules-grid">
           {featureCards.map((item, idx) => (
@@ -96,7 +109,7 @@ export function LibraryPage({ context, ui }) {
             `${s.events} 站`,
             `${s.rows} 条`,
             `${s.players} 人`,
-            y === '2026' ? `已完赛 ${s.events} 站（12/23 揭晓）` : ((s.official_ranked_players ?? 0) ? `${s.official_ranked_players} 人` : '未设官方榜'),
+            y === '2026' ? `已完赛 ${s.events} 站 · 官方已揭晓 ${revRange2026}（${revCount2026}/20）` : ((s.official_ranked_players ?? 0) ? `${s.official_ranked_players} 人` : '未设官方榜'),
             `${s.opponent_players} 人`,
           ])}
         />

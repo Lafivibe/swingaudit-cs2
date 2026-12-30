@@ -477,19 +477,58 @@ def train():
             })
 
     live_2026_tracker = []
+    official_top20_2026 = None
     if '2026' in d['seasons']:
         p_2025 = [p for p in d['seasons']['2025']['players'] if (p.get('maps') or 0) >= 20 and p.get('cohort_tier') != 'extended_pro']
         p_2026 = [p for p in d['seasons']['2026']['players'] if ((p.get('maps') or 0) >= 4 or p.get('mvp', 0) > 0) and p.get('cohort_tier') != 'extended_pro']
         if p_2025 and p_2026:
             out_2026 = fit_and_predict_hybrid(p_2025, p_2026, weights_cfg)
             live_2026_tracker = out_2026['hybrid_rankings'][:30]
+            all_2026_by_id = {r['id']: r for r in out_2026['hybrid_rankings']}
+            rev_raw = d['seasons']['2026'].get('official_top20_reveals')
+            if isinstance(rev_raw, dict):
+                enriched_entries = []
+                diffs = []
+                in_top20 = 0
+                in_top25 = 0
+                for ent in rev_raw.get('entries', []):
+                    pred_row = all_2026_by_id.get(ent['player_id'])
+                    pred_rank = pred_row['hybrid_rank'] if pred_row else None
+                    if pred_rank is not None:
+                        diffs.append(abs(pred_rank - int(ent['rank'])))
+                        if pred_rank <= 20:
+                            in_top20 += 1
+                        if pred_rank <= 25:
+                            in_top25 += 1
+                    enriched_entries.append({
+                        **ent,
+                        'predicted_rank': pred_rank,
+                        'rank_diff': (pred_rank - int(ent['rank'])) if pred_rank is not None else None,
+                        'mvp': pred_row['mvp'] if pred_row else None,
+                        'evp': pred_row['evp'] if pred_row else None,
+                        'rating_estimate': pred_row['rating_estimate'] if pred_row else None,
+                        'hybrid_score': pred_row['hybrid_score'] if pred_row else None,
+                    })
+                official_top20_2026 = {
+                    **rev_raw,
+                    'entries': enriched_entries,
+                    'partial_audit': {
+                        'revealed_count': len(enriched_entries),
+                        'in_model_top20': in_top20,
+                        'in_model_top25': in_top25,
+                        'revealed_mae': round(sum(diffs) / len(diffs), 2) if diffs else None,
+                        'note': '仅统计已揭晓 7 席（#20–#14）与封盘模型排名的对照，#1–#13 待揭晓后纳入全量终榜评测。',
+                    },
+                }
 
     result['multi_year_holdouts'] = multi_year_holdouts
     result['live_2026_tracker'] = live_2026_tracker
+    if official_top20_2026:
+        result['official_top20_2026'] = official_top20_2026
     result['limitations'] = [
         '已整合 2012–2026 多源真实数据（IFTV + Ageha6912 + Santtu777 Top50 + markzhdan 76维 + ektarr + eupeutro + Valve VRS）',
         '历史留出回测（2018→2019 至 2024→2025 逐年前向滚动）检验跨年泛化，不代表赛前因果预测',
-        '2026 赛季封盘追踪榜基于 2026 全年 24 站已完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官），HLTV 官方 2026 Top 20 将于 2026-12-23 起陆续揭晓',
+        '2026 赛季封盘追踪榜基于 2026 全年 24 站已完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官，含新加坡 Major 9 位官方 EVP）；截至 2026-12-30，HLTV 官方 2026 Top 20 已揭晓 #20–#14，#1–#13 待陆续揭晓',
         'RF 与 GBR 残差归因采用单特征置均值边际贡献（Leave-One-Feature-Out Marginal），Ridge 采用标准化线性系数贡献'
     ]
     (ROOT / 'data/model-report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')

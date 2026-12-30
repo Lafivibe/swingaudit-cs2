@@ -138,6 +138,8 @@ export default function RankingsPage({ context, ui }) {
   const l1BaseRow = ablation.find(a => a.method_id === 'layer1_honor_baseline');
   const multiHoldouts = r.multi_year_holdouts || [];
   const live2026 = r.live_2026_tracker || [];
+  const reveals2026 = r.official_top20_2026 || season?.official_top20_reveals || bundle?.sources?.official_top20_2026 || null;
+  const revealedEntries2026 = reveals2026?.entries || [];
   const vrsData = bundle?.sources?.valve_vrs || {};
   const vrs2026 = vrsData.global_top50_2026 || [];
   const vrsOct05 = vrsData.global_top50_2026_oct05 || [];
@@ -160,8 +162,8 @@ export default function RankingsPage({ context, ui }) {
   return (
     <>
       <Heading
-        title="年度排名预测：大赛荣誉与强敌表现综合榜"
-        subtitle="汇总 2013–2025 历年 HLTV 官方 Top 20 榜单与 2026 全年 24 站封盘预测。"
+        title="2026 终榜追踪与历年年度榜单"
+        subtitle="同步追踪 HLTV 2026 官方 Top 20 已揭晓席位（#20–#14）、24 站封盘预测模型与 2013–2025 官方档案。"
       />
       <div className="rankings-mode-deck" role="navigation" aria-label="年度排名视图切换">
         <div className="rankings-mode-tabs">
@@ -273,9 +275,10 @@ export default function RankingsPage({ context, ui }) {
         </section>
       ) : !season ? <Empty /> : year === '2026' ? (
         <section className="paper">
-          <h2>2026 全年封盘选手预测榜与 Valve 全球战队积分榜（VRS 快照 {vrsDate}）</h2>
+          <h2>2026 官方 Top 20 揭晓追踪、封盘模型榜与 Valve 战队积分（VRS 快照 {vrsDate}）</h2>
           <Note>
-            2026 赛季全部 {season.events.length} 站核心赛事已于 2026-12-13（PGL Major Singapore 2026，FURIA 3–1 胜 NAVI，MVP molodoy）收官，HLTV 官方 2026 Top 20 将于 12 月 23 日起陆续揭晓。
+            截至 2026-12-30，2026 赛季全部 {season.events.length} 站核心赛事及 PGL Major Singapore 2026 全部 9 位官方 EVP 已完整收录（全年共 24 MVP / 133 EVP）。
+            HLTV 官方 2026 Top 20 已揭晓 <b>{reveals2026?.revealed_range || '#20–#14'}</b>（{reveals2026?.revealed_count || 7}/20），{reveals2026?.next_reveal || '#13 起每日揭晓，Top 3 将于 2027-01-09 揭晓'}。
             {vrsData.post_major_note ? ` ${vrsData.post_major_note}` : ''}
           </Note>
           <div className="actions">
@@ -391,20 +394,53 @@ export default function RankingsPage({ context, ui }) {
             </>
           ) : (
             <>
-              <div className="formula-banner">
+              {revealedEntries2026.length > 0 && (
+                <>
+                  <div className="formula-banner">
+                    <div>
+                      <div className="formula-title">HLTV 2026 官方 Top 20 揭晓实时追踪（已揭晓 {revealedEntries2026.length}/20：{reveals2026?.revealed_range || '#20–#14'}）</div>
+                      <strong>已揭晓 {revealedEntries2026.length} 席中 {reveals2026?.partial_audit?.in_model_top20 ?? '—'}/{revealedEntries2026.length} 位命中封盘模型 Top 20</strong>
+                      <p>下表严格区分 <b>HLTV 已揭晓官方名次（{reveals2026?.revealed_range || '#20–#14'}）</b> 与 <b>本站封盘模型预测名次</b>；其余席位尚未公布，待官方陆续揭晓后持续更新。</p>
+                    </div>
+                    <div className="tier-badges">
+                      <span>已揭晓进度：<b>{revealedEntries2026.length} / 20</b></span>
+                      <span>最新揭晓：<b>#{revealedEntries2026[0].rank} {revealedEntries2026[0].name} ({revealedEntries2026[0].reveal_date?.slice(5)})</b></span>
+                      <span>Top 3 颁奖：<b>2027-01-09</b></span>
+                    </div>
+                  </div>
+                  <Table
+                    topScroll
+                    headers={['HLTV 官方', '选手', '战队', '模型封盘预测（偏差）', '全年 MVP / EVP', '揭晓日期', '官方看点与入选理由', '档案']}
+                    rows={revealedEntries2026.map(ent => [
+                      <b>#{ent.rank}</b>,
+                      <Link className="text-link" to={'/players/' + route(ent.player_id)}>{ent.name}</Link>,
+                      ent.team,
+                      ent.predicted_rank != null
+                        ? `#${ent.predicted_rank}（${ent.rank_diff === 0 ? '精准命中' : (ent.rank_diff > 0 ? `偏低 ${ent.rank_diff} 名` : `偏高 ${Math.abs(ent.rank_diff)} 名`)}）`
+                        : '—',
+                      ent.mvp != null ? `${ent.mvp} MVP / ${ent.evp} EVP` : ent.awards_note,
+                      ent.reveal_date,
+                      ent.highlight_zh + (ent.bold_prediction ? `（Bold Prediction：${ent.bold_prediction}）` : ''),
+                      <Link className="text-link" to={'/players/' + route(ent.player_id)}>查看档案 →</Link>,
+                    ])}
+                  />
+                </>
+              )}
+              <div className="formula-banner" style={{ marginTop: 18 }}>
                 <div>
-                  <div className="formula-title">年度综合评分构成说明</div>
+                  <div className="formula-title">年度综合评分构成说明（封盘预测参考）</div>
                   <strong>年度综合总分 = 大赛荣誉得分 + 强敌与大赛表现加分</strong>
-                  <p>按 2026 全年 24 站赛事含金量（两届 Major、超级精英赛、精英赛、大型赛事）汇总战队名次与个人 MVP / EVP 荣誉，再结合对阵世界前十强队发挥与大赛出场图数给出封盘预测排名。</p>
+                  <p>按 2026 全年 24 站赛事含金量（两届 Major、超级精英赛、精英赛、大型赛事）汇总战队名次与个人 24 MVP / 133 EVP 荣誉，再结合对阵世界前十强队发挥与大赛出场图数给出封盘预测排名。</p>
                 </div>
                 <div className="tier-badges">
                   {r.tier_weights && Object.entries(r.tier_weights).map(([t, w]) => <span key={t}>{t}：<b>重要度 {Number(w).toFixed(2)}</b></span>)}
                 </div>
               </div>
               <Table
-                headers={['预测排名', '选手', '参赛地图数', '赛季 Rating', '全年 MVP / EVP', '大赛荣誉得分', '强敌表现加分', '年度综合总分']}
+                headers={['预测排名', 'HLTV 官方', '选手', '参赛地图数', '赛季 Rating', '全年 MVP / EVP', '大赛荣誉得分', '强敌表现加分', '年度综合总分']}
                 rows={live2026.map(p => [
                   '#' + p.hybrid_rank,
+                  p.official_rank ? <b>#{p.official_rank}</b> : '待揭晓',
                   <Link className="text-link" to={'/players/' + route(p.id)}>{p.name}</Link>,
                   p.maps,
                   f(p.rating_estimate),

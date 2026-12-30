@@ -221,7 +221,7 @@ def audit(data):
             'declared_rows_match': len(events) == s['rows'],
             'players': len(s['players']),
             'opponent_players': sum(bool(p.get('opponents')) for p in s['players']),
-            'official_ranked_players': 0 if str(y) == '2026' else sum(bool(p.get('official_rank')) for p in s['players']),
+            'official_ranked_players': sum(bool(p.get('official_rank')) for p in s['players']),
             'duplicate_player_event_keys': sum(v > 1 for v in keys.values()),
             'invalid_numeric_rows': len(bad),
             'missing_rating_version_rows': sum(r.get('rating_version') is None for r in events),
@@ -311,7 +311,7 @@ def audit(data):
         }
     }
     report['gaps'] = [
-        '2026 官方年终 Top 20 榜单将于 2026-12-23 起揭晓（当前已同步 2026 全年 24 站完赛实测至 2026-12-13 PGL Major Singapore 收官与 Valve VRS 2026-12-07 官方战队积分；新加坡 Major 官方 EVP 截至 2026-12-17 尚未公布，暂仅计入官方 MVP molodoy）。',
+        '2026 全年 24 站完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官，含新加坡 Major 全部 9 位官方 EVP，共 24 MVP / 133 EVP）与 Valve VRS 2026-12-07 官方战队积分已完整入库；截至 2026-12-30，HLTV 官方 2026 Top 20 已揭晓 #20–#14（7/20），#1–#13 待陆续揭晓。',
         'IFTV 2024–2025 原始分站 Excel 缺精确日期与原始权重列（已通过 Valve VRS、One-Studio、Ageha6912 及 L1 权重表交叉补全）。',
         'Jamie-Packer 真实 Demo 角色特征覆盖 306 名职业选手，其余历史选手采用 HLTV 投掷物/爆头/首杀实测面板与位置基线校准（均已显式标注 source_status）。',
         '已识别并隔离剔除 4 组外部缺陷数据源：devanshgupta0308（纯虚拟练习数据）、sergionefedov（含 15% 估算与错误 Major 标注）、kimetsuu（2026 失败回退合成值）、pr4nut（匿名脱敏数据）。'

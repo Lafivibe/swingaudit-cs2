@@ -32,6 +32,14 @@ curl -fsS http://127.0.0.1:8080/api/health
 
 更新时先构建网页，再用 `package_release.py` 创建不含密钥/私人记录的归档，上传到新的版本目录。保存当前链接和服务配置后切换版本，启动并检查健康状态。出现异常时恢复之前的链接及服务配置并重启。不要覆盖持久化目录，也不要删除旧版本，直到新版本验证完成。
 
+## GitHub Actions 每日自动同步与热更新
+
+仓库已内置 `.github/workflows/daily-data-sync.yml`（北京时间每日 00:30 定时触发，也支持在 Actions 页手动触发）：
+
+1. 在 GitHub 托管环境离线运行 `python backend/auto_sync_open_sources.py --rebuild`（同步 Liquipedia `HLTV/Top_20_Players`、HLTV `news-sitemap.xml`、Valve VRS GitHub 与 HTPM 开源仓），避免在 2 GiB ECS 上执行重型建模。
+2. 全量通过离线单元测试后自动提交更新后的 `data/runtime/` 切片。
+3. 如需自动推送到阿里云 ECS，在 GitHub 仓库 `Settings -> Secrets and variables -> Actions` 配置 `ECS_HOST`、`ECS_SSH_KEY`（可选 `ECS_USER` 默认 `root`、`ECS_PORT` 默认 `22`），工作流将自动打包 ~12 MB 发布包并执行 `deploy/ecs/hot_update_native.sh` 原子切换 `/opt/round-observatory/current` 与健康检查回滚；未配置 Secrets 时自动跳过云端步骤不报错。
+
 ## 公开上线尚需完成
 
 选择并注册域名、完成适用的备案流程，然后配置 DNS、Nginx 域名入口、HTTPS 证书与自动续期，并配置安全组。当前未购买域名、未提交备案、未签发证书，也未把应用端口开放给公网。

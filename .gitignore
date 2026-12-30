@@ -33,3 +33,8 @@ Thumbs.db
 # Research downloads are not needed to run the released snapshot
 /data/source-audit/*
 !/data/source-audit/iftv/
+!/data/source-audit/htpm-2026/
+/data/source-audit/htpm-2026/htpm_4_5_scores.json
+!/data/source-audit/hltv-official/
+/data/source-audit/hltv-official/*
+!/data/source-audit/hltv-official/top20_2026_reveals.json

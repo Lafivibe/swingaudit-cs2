@@ -26,11 +26,16 @@ class BackendTests(unittest.TestCase):
             self.assertIn(must_ev,ev26_names)
         p26_map={p['id']:p for p in self.data['seasons']['2026']['players']}
         for pid, expected in (
-            ('zywoo',(6,6)),('donk',(3,6)),('m0nesy',(1,8)),('molodoy',(1,6)),('kscerato',(2,4)),
-            ('ropz',(1,6)),('flamez',(0,5)),('sh1ro',(0,5)),('w0nderful',(1,3)),('spinx',(1,4)),
-            ('xertion',(1,3)),('latto',(2,2)),('makazze',(1,2)),('wicadia',(0,4)),
+            ('zywoo',(6,7)),('donk',(3,7)),('m0nesy',(1,8)),('molodoy',(1,6)),('kscerato',(2,5)),
+            ('ropz',(1,6)),('flamez',(0,5)),('sh1ro',(0,5)),('w0nderful',(1,4)),('spinx',(1,4)),
+            ('xertion',(1,3)),('latto',(2,2)),('makazze',(1,3)),('wicadia',(0,4)),
+            ('heavygod',(0,3)),('b1t',(0,3)),('xfl0ud',(0,2)),('krimbo',(0,1)),
         ):
             self.assertEqual((p26_map[pid]['mvp'],p26_map[pid]['evp']),expected,f'2026 awards mismatch for {pid}')
+        self.assertEqual(sum(p.get('mvp',0) for p in self.data['seasons']['2026']['players']),24)
+        self.assertEqual(sum(p.get('evp',0) for p in self.data['seasons']['2026']['players']),133)
+        sg_ev=next(e for e in self.data['seasons']['2026']['events'] if e['name']=='PGL Major Singapore 2026')
+        self.assertFalse(sg_ev.get('official_evp_pending'))
         self.assertTrue(all(s['declared_rows_match'] and s['duplicate_player_event_keys']==0 and s['invalid_numeric_rows']==0 for s in r['seasons'].values()))
     def test_lucky_identity_split(self):
         rows=[p for p in self.data['seasons']['2024']['players'] if p['name']=='Lucky']
@@ -204,10 +209,37 @@ class BackendTests(unittest.TestCase):
         report = json.loads((research.ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
         tracker = report.get('live_2026_tracker', [])
         self.assertEqual(len(tracker), 30)
-        self.assertEqual([r['id'] for r in tracker[:3]], ['zywoo', 'donk', 'm0nesy'])
+        self.assertEqual([r['id'] for r in tracker[:5]], ['zywoo', 'donk', 'kscerato', 'm0nesy', 'molodoy'])
         for idx, r in enumerate(tracker, 1):
             self.assertEqual(r['hybrid_rank'], idx)
             self.assertAlmostEqual(r['layer1_honor_score'] + r['layer2_residual_rf'], r['hybrid_score'], places=2)
+
+    def test_2026_official_top20_reveals_and_singapore_evps(self):
+        import server
+        p26_map = {p['id']: p for p in self.data['seasons']['2026']['players']}
+        expected_reveals = {
+            'heavygod': 14, 'niko': 15, 'wicadia': 16, 'latto': 17,
+            'xertion': 18, 'yekindar': 19, 'dem0n': 20,
+        }
+        for pid, rk in expected_reveals.items():
+            self.assertEqual(p26_map[pid].get('official_rank'), rk)
+        revealed_2026 = [p['id'] for p in self.data['seasons']['2026']['players'] if p.get('official_rank') is not None]
+        self.assertEqual(len(revealed_2026), 7)
+        self.assertEqual(set(revealed_2026), set(expected_reveals.keys()))
+        for unrevealed in ('zywoo', 'donk', 'm0nesy', 'molodoy', 'kscerato'):
+            self.assertIsNone(p26_map[unrevealed].get('official_rank'))
+        sg_ev = next(e for e in self.data['seasons']['2026']['events'] if e['name'] == 'PGL Major Singapore 2026')
+        sg_evps = {r['player_id'] for r in sg_ev['players'] if r.get('award') == 'EVP'}
+        self.assertEqual(sg_evps, {'kscerato', 'w0nderful', 'heavygod', 'zywoo', 'b1t', 'makazze', 'xfl0ud', 'donk', 'krimbo'})
+        report = json.loads((research.ROOT / 'data/model-report.json').read_text(encoding='utf-8'))
+        rev = report.get('official_top20_2026') or {}
+        self.assertEqual(rev.get('revealed_count'), 7)
+        self.assertEqual(rev.get('revealed_range'), '#20–#14')
+        self.assertEqual((rev.get('partial_audit') or {}).get('in_model_top20'), 6)
+        self.assertEqual([e['player_id'] for e in rev.get('entries', [])], list(expected_reveals.keys()))
+        m_res = server.query({'year': '2026', 'query': 'all', 'kind': 'model'})
+        self.assertEqual(m_res.get('season_status'), 'completed_revealing_top20')
+        self.assertEqual((m_res.get('official_top20_2026') or {}).get('revealed_count'), 7)
 
     def test_2026_agent_model_role_and_general_help(self):
         import server
@@ -216,7 +248,7 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(p_res['results'][0].get('role_short'), '主狙击手')
         m_res = server.query({'year': '2026', 'query': 'm0NESY', 'kind': 'model'})
         self.assertEqual(m_res.get('year'), '2026')
-        self.assertEqual([r['id'] for r in m_res.get('live_2026_tracker', [])[:3]], ['zywoo', 'donk', 'm0nesy'])
+        self.assertEqual([r['id'] for r in m_res.get('live_2026_tracker', [])[:5]], ['zywoo', 'donk', 'kscerato', 'm0nesy', 'molodoy'])
         self.assertEqual(server.answer_language_issues('m0NESY 在 T1 赛事发挥稳定'), [])
         with patch('server.request_chat', return_value={'content': '我可以帮你查询 CS2 职业选手表现、对比同位置数据及核验社区观点。', 'tool_calls': []}):
             res = server.agent('你好，你能帮我做什么？', '2026')

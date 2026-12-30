@@ -1,0 +1,45 @@
+{
+  "event_id": 8302,
+  "event": "PGL Major Singapore 2026",
+  "as_of": "2026-12-17",
+  "map_source": "https://www.hltv.org/results?event=8302",
+  "awards_status": "complete",
+  "awards": {
+    "mvp": "molodoy",
+    "evps": [
+      "kscerato",
+      "w0nderful",
+      "heavygod",
+      "zywoo",
+      "b1t",
+      "makazze",
+      "xfl0ud",
+      "donk",
+      "krimbo"
+    ],
+    "unranked_evps": [],
+    "source": "https://www.hltv.org/news/46252/the-evps-and-all-stars-of-pgl-major-singapore-2026",
+    "published_on": "2026-12-17",
+    "peak_context": {
+      "kscerato": {
+        "signal": "clear",
+        "source": "https://www.hltv.org/news/46252/the-evps-and-all-stars-of-pgl-major-singapore-2026",
+        "note": "HLTV 对 molodoy 的评语为 “the MVP was always going to be his”，并指出其中位图 Rating 为 1.61，KPRW 为 1.22。"
+      }
+    }
+  },
+  "aliases": {},
+  "mvp_article": {
+    "published": "2026-12-13T16:44:00+01:00",
+    "event_rating": {
+      "molodoy": 1.44,
+      "kscerato": 1.34
+    },
+    "final_rating": {
+      "molodoy": 1.52
+    },
+    "source": "https://www.hltv.org/news/46244/molodoy-claims-pgl-major-singapore-mvp-medal"
+  },
+  "mvp_index": "https://www.hltv.org/players/mvp",
+  "note": "赛程按新加坡当地日期。逐图统计与系列赛 Rating 3.0 取自各场 stats_source。瑞士轮已与项目留存的 33 场 HLTV 记录逐一比对。官方 MVP 与 9 位 EVP 已按 HLTV news 46244 / 46252 完整收录。"
+}

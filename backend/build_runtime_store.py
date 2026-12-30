@@ -154,13 +154,16 @@ def _build_compact_season(sv: dict, rv: dict) -> dict:
         if role_map.get(p['id']):
             item['role_short'] = role_map[p['id']]
         players.append(item)
-    return {
+    compact = {
         '_partial_season': True,
         'rows': sv.get('rows', 0),
         'raw_source_events': sv.get('raw_source_events'),
         'players': players,
         'events': events,
     }
+    if sv.get('official_top20_reveals'):
+        compact['official_top20_reveals'] = sv['official_top20_reveals']
+    return compact
 
 
 def _build_slim_role_season(rv: dict) -> dict:

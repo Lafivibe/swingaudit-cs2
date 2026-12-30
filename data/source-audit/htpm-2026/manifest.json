@@ -1,0 +1,92 @@
+{
+  "repo": "https://github.com/SHISGAY114514/hltv-top20-predictor",
+  "commit": "9cc14a4",
+  "downloaded_at": "2026-12-17",
+  "license": "MIT (code) + CC BY-SA 4.0 (ektarr adapted stage_maps) + @BLUM. reference event weights + HLTV/Valve public records",
+  "files": [
+    {
+      "file": "season_4_5.json",
+      "upstream_path": "config/season_4_5.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/config/season_4_5.json",
+      "bytes": 1733,
+      "sha256": "6585b0c8cac3bad617a80bf4b1dc41126459cdbfb793ab913a18f1967c8c52ac"
+    },
+    {
+      "file": "season_stage_catalog.json",
+      "upstream_path": "data/reference/season_stage_catalog.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/reference/season_stage_catalog.json",
+      "bytes": 16520,
+      "sha256": "cad84f8d5f0340736909121700bfad61dacf80e2657b9a483b1335beac4b8a79"
+    },
+    {
+      "file": "event_tiers_2026_user.json",
+      "upstream_path": "data/reference/event_tiers_2026_user.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/reference/event_tiers_2026_user.json",
+      "bytes": 5302,
+      "sha256": "2faec9076c7da83708ebae25e6562ed47087541433ac57e89ab9274bb76e14de"
+    },
+    {
+      "file": "evp_orders_2026.json",
+      "upstream_path": "data/reference/evp_orders_2026.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/reference/evp_orders_2026.json",
+      "bytes": 8196,
+      "sha256": "8c6a00994204ce08a4f8f701b7421ef80de0a08325b919443ef17e2c5d8edcb7"
+    },
+    {
+      "file": "award_snapshot.json",
+      "upstream_path": "data/2026/award_snapshot.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/award_snapshot.json",
+      "bytes": 38506,
+      "sha256": "6cda805d5b0dc6202c0a9554f6aba8d368654337ceb3669e414572d07a2b9a6a"
+    },
+    {
+      "file": "aggregate_snapshot.json",
+      "upstream_path": "data/2026/aggregate_snapshot.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/aggregate_snapshot.json",
+      "bytes": 247526,
+      "sha256": "3c22bd651477c538af6093ae2308aef7198f41f87471cef9211a8623ed75ad67"
+    },
+    {
+      "file": "published_stage_ratings.json",
+      "upstream_path": "data/2026/published_stage_ratings.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/published_stage_ratings.json",
+      "bytes": 12623,
+      "sha256": "3c87bfb80c9bab50a8037c3d5c925d5234f728de71fdd2f8069e1852b4dc1c5c"
+    },
+    {
+      "file": "stage_maps.csv.gz",
+      "upstream_path": "data/2026/stage_maps.csv.gz",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/stage_maps.csv.gz",
+      "bytes": 188165,
+      "sha256": "ecf3be15a5b6d25f190978efcc202278b9b72841cb4b4c6c3322fc9c08603237"
+    },
+    {
+      "file": "singapore_event.json",
+      "upstream_path": "data/2026/singapore_20261213/event.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/singapore_20261213/event.json",
+      "bytes": 913,
+      "sha256": "3eaa36538a123d43f20c43e349b464d1a1a5a4c7602418d6cb69aaf5b73e858b"
+    },
+    {
+      "file": "singapore_matches.csv",
+      "upstream_path": "data/2026/singapore_20261213/matches.csv",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/singapore_20261213/matches.csv",
+      "bytes": 7212,
+      "sha256": "825927a4586c4f5b443e6d49fe36d24b4b954364e80b7be6b4c091ba5e3d2b05"
+    },
+    {
+      "file": "singapore_maps.csv",
+      "upstream_path": "data/2026/singapore_20261213/maps.csv",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/data/2026/singapore_20261213/maps.csv",
+      "bytes": 129359,
+      "sha256": "4ff5aa16eaaef1caced59c9ced1110a7d07f7fbc01edf337d895375732f95103"
+    },
+    {
+      "file": "htpm_4_5_scores.json",
+      "upstream_path": "output/forecast_4_5/provisional/ff1f11db27284ec5/scores.json",
+      "url": "https://raw.githubusercontent.com/SHISGAY114514/hltv-top20-predictor/9cc14a4/output/forecast_4_5/provisional/ff1f11db27284ec5/scores.json",
+      "bytes": 2683186,
+      "sha256": "1ea364f47644378e99aae46fb9e85aa934c4fd9f14a7dfdcff1afa68f429f54a"
+    }
+  ]
+}

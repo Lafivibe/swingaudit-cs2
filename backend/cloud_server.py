@@ -158,6 +158,7 @@ def _get_bootstrap_gz(records: list) -> bytes:
         'event_weights': server.EVENT_WEIGHTS,
         'coverage': server.AUDIT,
         'sources': server.SOURCES,
+        'sync_status': server.load_sync_status(),
         'records': records,
     }
     gz = _encode_gz(payload)

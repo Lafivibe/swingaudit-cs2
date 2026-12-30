@@ -33,7 +33,7 @@ function seedEventFromMeta(meta) {
 }
 
 export default function FutureScenarios({ context, ui }) {
-  const { year, setYear, restored } = context;
+  const { year, setYear, restored, setPrompt, setVerifyPrompt } = context;
   const { Heading, Note, Table, Save, api, exportFile, f } = ui;
   const replayYear = SUPPORTED_YEARS.includes(year) ? year : '2026';
   const saved = restored?.mode === 'season_replay' && restored?.year === replayYear ? restored : null;
@@ -661,6 +661,19 @@ export default function FutureScenarios({ context, ui }) {
                 />
                 <button className="btn" onClick={() => exportFile(`If线复盘_${replayYear}.json`, result)}>
                   导出推演 JSON
+                </button>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => {
+                    const evNames = (result.rewritten_events || []).map(ev => `${ev.name_zh || ev.name}（MVP→${ev.after_mvp}）`).join('、') || '所选赛事';
+                    const qText = `在 ${replayYear} If 线推演中，我将 ${evNames} 改写后，年度 TOP 1 为 ${result.summary?.after_top1 || '—'}，请结合真实赛季数据解读这次反事实改动对前五与 Top 20 格局的影响。`;
+                    if (year !== replayYear) setYear?.(replayYear);
+                    setVerifyPrompt?.(qText);
+                    location.hash = '/verify';
+                  }}
+                >
+                  让 AI 解读此次 If 线 →
                 </button>
               </div>
             </section>

@@ -10714,6 +10714,78 @@
         "big_events_rating": null,
         "major_rating": null
       }
+    ],
+    "2026": [
+      {
+        "rank": 14,
+        "player": "HeavyGod",
+        "player_id": "heavygod",
+        "team": "G2",
+        "reveal_date": "2026-12-29",
+        "awards_note": "3 EVP（含科隆 & 新加坡双 Major EVP）",
+        "highlight_zh": "生涯首次入选 HLTV Top 20，凭借双届 Major 均获 EVP 与高强度主点发挥跃居第 14。",
+        "article_url": "https://www.hltv.org/news/46328/top-20-players-of-2026-heavygod-14"
+      },
+      {
+        "rank": 15,
+        "player": "NiKo",
+        "player_id": "niko",
+        "team": "Falcons",
+        "reveal_date": "2026-12-28",
+        "awards_note": "1 MVP / 2 EVP（IEM 科隆 Major 冠军）",
+        "highlight_zh": "连续第 11 年入选年度 Top 20 刷新历史纪录，并在 IEM 科隆 Major 圆梦生涯首座 Major 冠军。",
+        "article_url": "https://www.hltv.org/news/46326/top-20-players-of-2026-niko-15"
+      },
+      {
+        "rank": 16,
+        "player": "Wicadia",
+        "player_id": "wicadia",
+        "team": "Aurora",
+        "reveal_date": "2026-12-27",
+        "awards_note": "4 EVP",
+        "highlight_zh": "生涯首次入选年度 Top 20，全年斩获 4 座大赛 EVP，是 Aurora 跻身一线强队的核心火力。",
+        "article_url": "https://www.hltv.org/n/46318"
+      },
+      {
+        "rank": 17,
+        "player": "latto",
+        "player_id": "latto",
+        "team": "Legacy",
+        "reveal_date": "2026-12-26",
+        "awards_note": "2 MVP / 2 EVP",
+        "highlight_zh": "生涯首次入选 Top 20，全年收割两座线下赛 MVP 与两座 EVP，效率表现亮眼。",
+        "article_url": "https://www.hltv.org/n/46315"
+      },
+      {
+        "rank": 18,
+        "player": "xertioN",
+        "player_id": "xertion",
+        "team": "MOUZ",
+        "reveal_date": "2026-12-25",
+        "awards_note": "1 MVP / 3 EVP",
+        "highlight_zh": "在承担更多指挥与组织职责的同时保持 1.12 稳定输出，全年收获 1 MVP 与 3 EVP。",
+        "article_url": "https://www.hltv.org/n/46313"
+      },
+      {
+        "rank": 19,
+        "player": "YEKINDAR",
+        "player_id": "yekindar",
+        "team": "FURIA",
+        "reveal_date": "2026-12-24",
+        "awards_note": "1 MVP / 1 EVP（PGL 新加坡 Major 冠军）",
+        "highlight_zh": "随 FURIA 夺得组织首座 Major 冠军（PGL 新加坡 Major），凭关键突破贡献重返年度前 20。",
+        "article_url": "https://www.hltv.org/n/46306"
+      },
+      {
+        "rank": 20,
+        "player": "dem0n",
+        "player_id": "dem0n",
+        "team": "FUT",
+        "reveal_date": "2026-12-23",
+        "awards_note": "2 EVP（电竞世界杯 & PGL 布加勒斯特）",
+        "highlight_zh": "新秀年惊艳爆发并首次入选 HLTV Top 20，在电竞世界杯与 PGL 布加勒斯特两度斩获 EVP。",
+        "article_url": "https://www.hltv.org/n/46300"
+      }
     ]
   },
   "valve_vrs": {
@@ -20989,5 +21061,101 @@
       "reason": "已抹除选手昵称与 SteamID，无法关联实名职业选手。",
       "action": "仅留存审计记录，不接入实名选手库"
     }
-  ]
+  ],
+  "official_top20_2026": {
+    "season": "2026",
+    "as_of": "2026-12-30",
+    "status": "revealing",
+    "revealed_count": 7,
+    "total_slots": 20,
+    "revealed_range": "#20–#14",
+    "next_reveal": "#13 待揭晓（每日 17:00 CET 公布；Top 3 将于 2027-01-09 贝尔格莱德 HLTV Awards 现场揭晓）",
+    "intro_source_url": "https://www.hltv.org/news/46291/top-20-players-of-2026-introduction",
+    "entries": [
+      {
+        "rank": 14,
+        "player_id": "heavygod",
+        "name": "HeavyGod",
+        "team": "G2",
+        "reveal_date": "2026-12-29",
+        "hltv_rating_note": "1.14+（双 Major 均分 1.25）",
+        "awards_note": "3 EVP（含科隆 & 新加坡双 Major EVP）",
+        "highlight_zh": "生涯首次入选 HLTV Top 20，凭借双届 Major 均获 EVP 与高强度主点发挥跃居第 14。",
+        "bold_prediction": "mazay",
+        "article_url": "https://www.hltv.org/news/46328/top-20-players-of-2026-heavygod-14"
+      },
+      {
+        "rank": 15,
+        "player_id": "niko",
+        "name": "NiKo",
+        "team": "Falcons",
+        "reveal_date": "2026-12-28",
+        "hltv_rating_note": "1.11",
+        "awards_note": "1 MVP / 2 EVP（IEM 科隆 Major 冠军）",
+        "highlight_zh": "连续第 11 年入选年度 Top 20 刷新历史纪录，并在 IEM 科隆 Major 圆梦生涯首座 Major 冠军。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/news/46326/top-20-players-of-2026-niko-15"
+      },
+      {
+        "rank": 16,
+        "player_id": "wicadia",
+        "name": "Wicadia",
+        "team": "Aurora",
+        "reveal_date": "2026-12-27",
+        "hltv_rating_note": "1.11",
+        "awards_note": "4 EVP",
+        "highlight_zh": "生涯首次入选年度 Top 20，全年斩获 4 座大赛 EVP，是 Aurora 跻身一线强队的核心火力。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46318"
+      },
+      {
+        "rank": 17,
+        "player_id": "latto",
+        "name": "latto",
+        "team": "Legacy",
+        "reveal_date": "2026-12-26",
+        "hltv_rating_note": "1.15",
+        "awards_note": "2 MVP / 2 EVP",
+        "highlight_zh": "生涯首次入选 Top 20，全年收割两座线下赛 MVP 与两座 EVP，效率表现亮眼。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46315"
+      },
+      {
+        "rank": 18,
+        "player_id": "xertion",
+        "name": "xertioN",
+        "team": "MOUZ",
+        "reveal_date": "2026-12-25",
+        "hltv_rating_note": "1.12",
+        "awards_note": "1 MVP / 3 EVP",
+        "highlight_zh": "在承担更多指挥与组织职责的同时保持 1.12 稳定输出，全年收获 1 MVP 与 3 EVP。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46313"
+      },
+      {
+        "rank": 19,
+        "player_id": "yekindar",
+        "name": "YEKINDAR",
+        "team": "FURIA",
+        "reveal_date": "2026-12-24",
+        "hltv_rating_note": "1.08",
+        "awards_note": "1 MVP / 1 EVP（PGL 新加坡 Major 冠军）",
+        "highlight_zh": "随 FURIA 夺得组织首座 Major 冠军（PGL 新加坡 Major），凭关键突破贡献重返年度前 20。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46306"
+      },
+      {
+        "rank": 20,
+        "player_id": "dem0n",
+        "name": "dem0n",
+        "team": "FUT",
+        "reveal_date": "2026-12-23",
+        "hltv_rating_note": "1.09",
+        "awards_note": "2 EVP（电竞世界杯 & PGL 布加勒斯特）",
+        "highlight_zh": "新秀年惊艳爆发并首次入选 HLTV Top 20，在电竞世界杯与 PGL 布加勒斯特两度斩获 EVP。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46300"
+      }
+    ]
+  }
 }

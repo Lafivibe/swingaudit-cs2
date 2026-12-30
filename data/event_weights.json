@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-30",
   "description": "L1 分站赛事分级设定权重、单站荣誉计分参数与 HLTV 官方个案核对映射表（建模设定权重，非 HLTV 官方内部公式）",
   "tier_weights": {
     "Major": 1.0,
@@ -80,6 +80,71 @@
         "official_mvp": 0,
         "discrepancy_note": "2025 赛季凭借 5 次大赛 EVP、多冠战队核心表现与 168 张地图的稳定发挥，位列年度第 3 名。",
         "source_url": "https://www.hltv.org/news/43492/top-20-players-of-2025-final-list"
+      }
+    },
+    "2026": {
+      "heavygod": {
+        "player_id": "heavygod",
+        "name": "HeavyGod",
+        "official_rank": 14,
+        "snapshot_mvp": 0,
+        "official_mvp": 0,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #14 名（2026-12-29 公布，3 EVP（含科隆 & 新加坡双 Major EVP））。生涯首次入选 HLTV Top 20，凭借双届 Major 均获 EVP 与高强度主点发挥跃居第 14。",
+        "source_url": "https://www.hltv.org/news/46328/top-20-players-of-2026-heavygod-14"
+      },
+      "niko": {
+        "player_id": "niko",
+        "name": "NiKo",
+        "official_rank": 15,
+        "snapshot_mvp": 1,
+        "official_mvp": 1,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #15 名（2026-12-28 公布，1 MVP / 2 EVP（IEM 科隆 Major 冠军））。连续第 11 年入选年度 Top 20 刷新历史纪录，并在 IEM 科隆 Major 圆梦生涯首座 Major 冠军。",
+        "source_url": "https://www.hltv.org/news/46326/top-20-players-of-2026-niko-15"
+      },
+      "wicadia": {
+        "player_id": "wicadia",
+        "name": "Wicadia",
+        "official_rank": 16,
+        "snapshot_mvp": 0,
+        "official_mvp": 0,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #16 名（2026-12-27 公布，4 EVP）。生涯首次入选年度 Top 20，全年斩获 4 座大赛 EVP，是 Aurora 跻身一线强队的核心火力。",
+        "source_url": "https://www.hltv.org/n/46318"
+      },
+      "latto": {
+        "player_id": "latto",
+        "name": "latto",
+        "official_rank": 17,
+        "snapshot_mvp": 2,
+        "official_mvp": 2,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #17 名（2026-12-26 公布，2 MVP / 2 EVP）。生涯首次入选 Top 20，全年收割两座线下赛 MVP 与两座 EVP，效率表现亮眼。",
+        "source_url": "https://www.hltv.org/n/46315"
+      },
+      "xertion": {
+        "player_id": "xertion",
+        "name": "xertioN",
+        "official_rank": 18,
+        "snapshot_mvp": 1,
+        "official_mvp": 1,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #18 名（2026-12-25 公布，1 MVP / 3 EVP）。在承担更多指挥与组织职责的同时保持 1.12 稳定输出，全年收获 1 MVP 与 3 EVP。",
+        "source_url": "https://www.hltv.org/n/46313"
+      },
+      "yekindar": {
+        "player_id": "yekindar",
+        "name": "YEKINDAR",
+        "official_rank": 19,
+        "snapshot_mvp": 1,
+        "official_mvp": 1,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #19 名（2026-12-24 公布，1 MVP / 1 EVP（PGL 新加坡 Major 冠军））。随 FURIA 夺得组织首座 Major 冠军（PGL 新加坡 Major），凭关键突破贡献重返年度前 20。",
+        "source_url": "https://www.hltv.org/n/46306"
+      },
+      "dem0n": {
+        "player_id": "dem0n",
+        "name": "dem0n",
+        "official_rank": 20,
+        "snapshot_mvp": 0,
+        "official_mvp": 0,
+        "discrepancy_note": "HLTV 2026 官方已揭晓第 #20 名（2026-12-23 公布，2 EVP（电竞世界杯 & PGL 布加勒斯特））。新秀年惊艳爆发并首次入选 HLTV Top 20，在电竞世界杯与 PGL 布加勒斯特两度斩获 EVP。",
+        "source_url": "https://www.hltv.org/n/46300"
       }
     }
   },

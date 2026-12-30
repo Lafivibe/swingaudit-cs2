@@ -269,10 +269,18 @@ def main():
         if item.get('source'):
             award_source_by_ev[cname] = item['source']
 
-    # Add Singapore Major MVP (EVPs pending as of 2026-12-17)
+    # Add Singapore Major MVP & official EVPs (published 2026-12-17, HLTV news 46252)
     mvp_by_ev['PGL Major Singapore 2026'] = norm_pid(sg_event['awards']['mvp'])
-    evp_list_by_ev['PGL Major Singapore 2026'] = []
+    evp_list_by_ev['PGL Major Singapore 2026'] = [norm_pid(x) for x in (sg_event.get('awards', {}).get('evps') or [])]
     award_source_by_ev['PGL Major Singapore 2026'] = sg_event['awards']['source']
+
+    # Load HLTV 2026 official Top 20 revealed seats (#20-#14 as of 2026-12-30)
+    reveals_path = ROOT / 'data/source-audit/hltv-official/top20_2026_reveals.json'
+    reveals_2026 = json.loads(reveals_path.read_text(encoding='utf-8')) if reveals_path.is_file() else None
+    reveal_by_pid = {
+        norm_pid(item['player_id']): item
+        for item in ((reveals_2026 or {}).get('entries') or [])
+    }
 
     # Official award ratings from award_snapshot.json (fallback if player not in aggregate_snapshot)
     award_rating_by_key: dict[tuple[str, str], float] = {}
@@ -625,7 +633,7 @@ def main():
             'mvp': mvp_display,
             'players': ev_players_list,
         }
-        if cname == 'PGL Major Singapore 2026':
+        if cname == 'PGL Major Singapore 2026' and sg_event.get('awards_status') != 'complete':
             ev_obj['official_evp_pending'] = True
         event_objs.append(ev_obj)
 
@@ -675,15 +683,23 @@ def main():
             p['mvp'] = mvp_cnt
             p['evp'] = evp_cnt
             p['weighted_honor_score'] = round(breakdown['raw_honor'], 2)
+            rev_meta = reveal_by_pid.get(pid)
+            if rev_meta:
+                p['official_rank'] = int(rev_meta['rank'])
+                p['official_reveal_meta'] = rev_meta
+            else:
+                p['official_rank'] = None
+                p.pop('official_reveal_meta', None)
             # Ensure all 58 tracked players + awarded players + high-sample players are in core_top85
-            if pid in agg_by_pid or mvp_cnt > 0 or evp_cnt > 0 or breakdown['high_tier_maps'] >= 30:
+            if pid in agg_by_pid or mvp_cnt > 0 or evp_cnt > 0 or rev_meta or breakdown['high_tier_maps'] >= 30:
                 p['cohort_tier'] = 'core_top85'
             else:
                 p['cohort_tier'] = 'extended_pro'
+            rev_suffix = f"；HLTV 2026 官方已揭晓第 #{rev_meta['rank']} 名。" if rev_meta else "。"
             p['rating_note'] = (
-                f"2026 全年 24 站完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官）："
+                f"2026 全年 24 站完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官，含新加坡 Major 9 位官方 EVP）："
                 f"收录 {len(valid)} 站 {total_maps} 图，加权 Rating {weighted_rat:.2f}，"
-                f"{mvp_cnt} MVP / {evp_cnt} EVP，赛事权重加权荣誉分 {p['weighted_honor_score']:.2f}。"
+                f"{mvp_cnt} MVP / {evp_cnt} EVP，赛事权重加权荣誉分 {p['weighted_honor_score']:.2f}{rev_suffix}"
             )
         else:
             # Preserve players who didn't play in the 24 main events (for roster completeness / extended_pro)
@@ -789,20 +805,25 @@ def main():
     s26['rows'] = sum(len(p.get('events') or []) for p in sorted_players)
     s26['raw_source_events'] = len(event_objs)
     s26['raw_source_rows'] = s26['rows']
+    if reveals_2026:
+        s26['official_top20_reveals'] = reveals_2026
 
     # Build initial blum_2026_table (train_model.py will keep top10/top15 synced with hybrid rankings)
     top_candidates = [
         p for p in sorted_players
         if (p.get('maps') or 0) >= 30 and p.get('cohort_tier') != 'extended_pro'
     ][:15]
+    total_mvp_2026 = sum(p.get('mvp', 0) for p in sorted_players)
+    total_evp_2026 = sum(p.get('evp', 0) for p in sorted_players)
     s26['blum_2026_table'] = {
-        'author': '@BLUM. (24 站赛事权重) + HLTV / HTPM 4.5 (2026-12-15 权威全量核验)',
-        'updated_at': '2026-12-17',
-        'season_status': 'completed_awaiting_hltv_top20',
+        'author': '@BLUM. (24 站赛事权重) + HLTV / HTPM 4.6 (2026-12-30 全年完赛与 Top 20 揭晓同步)',
+        'updated_at': '2026-12-30',
+        'season_status': 'completed_revealing_top20',
         'hltv_top20_reveal_start': '2026-12-23',
+        'hltv_top20_revealed_range': (reveals_2026 or {}).get('revealed_range', '#20–#14'),
         'methodology_note': (
-            '全部 24 站已完赛 S-Tier/Big/Medium 线下主赛均按 @BLUM. 逐站赛事权重（15%–100%）与 HLTV 官方 24 MVP / 124 EVP '
-            '档案重建（覆盖 303 名出场选手）；截至 2026-12-17 PGL Major Singapore 2026 官方 EVP 尚未公布，暂仅计入官方 MVP (molodoy)。'
+            f'全部 24 站已完赛 S-Tier/Big/Medium 线下主赛均按 @BLUM. 逐站赛事权重（15%–100%）与 HLTV 官方 {total_mvp_2026} MVP / {total_evp_2026} EVP '
+            f'档案重建（已完整收录 PGL Major Singapore 2026 全部 9 位官方 EVP）；截至 2026-12-30，HLTV 官方 2026 Top 20 已揭晓 {(reveals_2026 or {}).get("revealed_range", "#20–#14")}。'
         ),
         'events': [
             {
@@ -850,17 +871,30 @@ def main():
         ],
     }
 
-    hist['meta']['updated_at'] = '2026-12-17'
+    hist['meta']['updated_at'] = '2026-12-30'
     hist_path.write_text(json.dumps(hist, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
     # Update event_weights.json
     ew_path = ROOT / 'data/event_weights.json'
     ew = json.loads(ew_path.read_text(encoding='utf-8'))
-    ew['updated_at'] = '2026-12-17'
+    ew['updated_at'] = '2026-12-30'
     ew['blum_2026_event_weights'] = {e['name']: e['weight'] for e in event_objs}
+    if reveals_2026:
+        ew.setdefault('official_verifications', {})['2026'] = {
+            norm_pid(item['player_id']): {
+                'player_id': norm_pid(item['player_id']),
+                'name': item['name'],
+                'official_rank': int(item['rank']),
+                'snapshot_mvp': (players_by_id.get(norm_pid(item['player_id'])) or {}).get('mvp', 0),
+                'official_mvp': (players_by_id.get(norm_pid(item['player_id'])) or {}).get('mvp', 0),
+                'discrepancy_note': f"HLTV 2026 官方已揭晓第 #{item['rank']} 名（{item['reveal_date']} 公布，{item['awards_note']}）。{item['highlight_zh']}",
+                'source_url': item.get('article_url') or reveals_2026.get('intro_source_url'),
+            }
+            for item in reveals_2026.get('entries', [])
+        }
     ew_path.write_text(json.dumps(ew, ensure_ascii=False, indent=2), encoding='utf-8')
 
-    # Update integrated_sources.json seasons_summary['2026']
+    # Update integrated_sources.json seasons_summary['2026'] & official_top20_2026
     int_path = ROOT / 'data/integrated_sources.json'
     if int_path.exists():
         int_src = json.loads(int_path.read_text(encoding='utf-8'))
@@ -871,12 +905,27 @@ def main():
                 'rows': s26['rows'],
                 'top1_player': top_candidates[0]['name'] if top_candidates else 'ZywOo',
             }
-            int_path.write_text(json.dumps(int_src, ensure_ascii=False, indent=2), encoding='utf-8')
+        if reveals_2026:
+            int_src['official_top20_2026'] = reveals_2026
+            int_src.setdefault('top20_history', {})['2026'] = [
+                {
+                    'rank': int(item['rank']),
+                    'player': item['name'],
+                    'player_id': norm_pid(item['player_id']),
+                    'team': item['team'],
+                    'reveal_date': item['reveal_date'],
+                    'awards_note': item['awards_note'],
+                    'highlight_zh': item['highlight_zh'],
+                    'article_url': item.get('article_url') or reveals_2026.get('intro_source_url'),
+                }
+                for item in reveals_2026.get('entries', [])
+            ]
+        int_path.write_text(json.dumps(int_src, ensure_ascii=False, indent=2), encoding='utf-8')
 
     total_rows = sum(s['rows'] for s in hist['seasons'].values())
     print(f'DEDUP_HISTORICAL_REMOVED={dedup_removed}')
-    print(f'SYNCED_2026_FULL: events={len(event_objs)} players_2026={len(sorted_players)} rows_2026={s26["rows"]} total_rows_15y={total_rows}')
-    for key_pid in ('zywoo', 'donk', 'm0nesy', 'molodoy', 'kscerato', 'ropz', 'flamez', 'sh1ro', 'w0nderful', 'spinx', 'xertion', 'latto', 'makazze', 'wicadia', 'niko', 'kyousuke'):
+    print(f'SYNCED_2026_FULL: events={len(event_objs)} players_2026={len(sorted_players)} rows_2026={s26["rows"]} mvp_2026={total_mvp_2026} evp_2026={total_evp_2026} total_rows_15y={total_rows}')
+    for key_pid in ('zywoo', 'donk', 'm0nesy', 'molodoy', 'kscerato', 'ropz', 'flamez', 'sh1ro', 'w0nderful', 'spinx', 'xertion', 'latto', 'makazze', 'wicadia', 'niko', 'heavygod', 'yekindar', 'dem0n', 'b1t', 'xfl0ud', 'krimbo'):
         p = players_by_id.get(key_pid)
         if p:
             print(f'  {p["name"]:10s}: maps={p["maps"]:3d} evs={len(p["events"]):2d} rat={p["rating_estimate"]:.4f} mvp={p["mvp"]} evp={p["evp"]} honor={p.get("weighted_honor_score")}')

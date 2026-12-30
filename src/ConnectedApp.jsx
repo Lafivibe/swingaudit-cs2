@@ -113,16 +113,16 @@ function playerMetricStat(p, metric) {
 const nav = [
   ['/', '观察室'],
   ['/compare', '选手对比'],
-  ['/verify', '言论求证'],
-  ['/rankings', '年度预测'],
-  ['/scenarios', 'If 线推演']
+  ['/verify', 'AI 问答求证'],
+  ['/scenarios', 'If 线推演'],
+  ['/rankings', '2026 终榜追踪']
 ];
 
 const workflows = [
-  ['/compare', '模块 01 · 位置与面板', '同位置选手对比', '对齐破点、主狙、自由人等战术职责，在相同赛事与对手强度下对比真实贡献。', Scales],
-  ['/verify', '模块 02 · 事实与规则', '社区言论求证', '针对“只会打弱队”“保枪刷 K/D”等常见争论，调取分站记录与 Rating 3.0 规则核实。', MagnifyingGlass],
-  ['/rankings', '模块 03 · 荣誉与强敌', '年度 Top 20 排名预测', '结合大赛含金量、MVP/EVP 荣誉与对阵强队表现，追踪与复盘年度排名。', ChartLine],
-  ['/scenarios', '模块 04 · 动态沙盘', 'If 线与 2026 全赛事复盘', '重演 2026 全年 24 站已完赛赛事，改写冠军、MVP 与选手发挥，对比真实与 If 线年度排名变化。', GitBranch]
+  ['/compare', '核心 01 · 位置与面板', '同位置选手对比', '对齐主狙、突破、自由人与辅助职责，在相同赛事、强敌与地图池下直观看清两位选手的真实差距。', Scales],
+  ['/verify', '核心 02 · 受控 AI 问答', 'AI 实证问答与求证', '针对年度争论、选手强弱与 Rating 3.0 规则，先调取比赛数据与官方准则再给带出处的核验结论。', MagnifyingGlass],
+  ['/scenarios', '核心 03 · 动态沙盘', '2026 全赛事 If 线推演', '全年 24 站已收官，自由改写任意 Major/大赛冠军、MVP 与发挥，实时推演年度排位格局变化。', GitBranch],
+  ['/rankings', '核心 04 · 揭晓对照', '2026 官方 Top 20 追踪', '同步追踪 HLTV 2026 官方已揭晓席位（#20–#14），对照封盘模型预测与 Valve 全球战队积分。', ChartLine]
 ];
 
 const f = (v, n = 2) => (v == null ? '—' : Number(v).toFixed(n));
@@ -979,7 +979,6 @@ function Home() {
   const [q, setQ] = useState('');
   const [ledgerTab, setLedgerTab] = useState('summary');
   const openVerify = question => {
-    setPrompt(question);
     setVerifyPrompt(question);
     location.hash = '/verify';
   };
@@ -987,11 +986,18 @@ function Home() {
   const roleCount = bundle?.roles?.seasons?.[year]?.candidate_count || 0;
   const rulesCount = bundle?.rules?.documents?.length || 0;
   const rankedPlayers = season ? [...season.players].filter(p => p.official_rank).sort((a, b) => a.official_rank - b.official_rank) : [];
-  const basePlayers = rankedPlayers.length
+  const hasCompleteOfficialBoard = rankedPlayers.length >= 20;
+  const basePlayers = hasCompleteOfficialBoard
     ? rankedPlayers
     : (season
       ? [...season.players].sort((a, b) => ((b.weighted_honor_score || 0) - (a.weighted_honor_score || 0)) || (b.mvp - a.mvp) || (b.evp - a.evp) || ((b.rating_estimate || 0) - (a.rating_estimate || 0)))
       : []);
+  const reveals2026 = season?.official_top20_reveals || bundle?.report?.official_top20_2026 || bundle?.sources?.official_top20_2026;
+  const revealedEntries2026 = reveals2026?.entries || [];
+  const revealedCount2026 = reveals2026?.revealed_count ?? revealedEntries2026.length;
+  const revealedRange2026 = reveals2026?.revealed_range || '#20–#14';
+  const latestReveal2026 = revealedEntries2026[0];
+  const syncStamp = bundle?.sync_status?.last_checked_beijing ? String(bundle.sync_status.last_checked_beijing).slice(0, 16) : null;
   const topPlayers = (metric && metric !== 'overall' && season)
     ? [...season.players]
         .map(p => ({ ...p, _stat: playerMetricStat(p, metric) }))
@@ -1015,10 +1021,10 @@ function Home() {
     [bundle]
   );
   const quickQuestions = [
-    '“ZywOo 2026 全年 6 座 MVP 与 1.38 Rating 已经锁死年度第一，donk 凭 1.35 Rating 根本追不上”？',
-    '“m0NESY 凭科隆 Major MVP 与创纪录的 8 个 EVP，2026 能否稳居年度 Top 3，压过 molodoy 和 KSCERATO”？',
-    '“KSCERATO 年底连夺 Thunderpick 与香港对抗赛两座 MVP 并圆梦 Major，今年排前几”？',
-    '“ropz 和 sh1ro 纯靠残局卖队友保枪刷 K/D，没有大C带飞就是混荣誉的体系老六”？'
+    '“HeavyGod 凭双 Major EVP 拿到 2026 官方 #14，压过 #15 NiKo 和 #16 Wicadia，数据上站得住脚吗”？',
+    '“ZywOo 2026 全年 6 MVP / 7 EVP 与 1.38 Rating 领跑，donk 凭 3 MVP / 7 EVP 还能竞争年度第一吗”？',
+    '“KSCERATO、m0NESY 与 molodoy 三人在 2026 年度前五里谁更配前三，各自硬仗优势在哪”？',
+    '“YEKINDAR 随 FURIA 夺得新加坡 Major 却排官方 #19，对比 #18 xertioN 与 #17 latto 差距在哪”？'
   ];
   const ledger = [
     [season ? season.events.length : 24, '分站赛事', '收录重点赛事', 'events'],
@@ -1051,17 +1057,17 @@ function Home() {
         <div className="plate-meta">
           <span>当前焦点 · {year} 赛季</span>
           <span>当季收录 {season ? season.events.length : 0} 站赛事 · {season ? season.rows : 0} 条参赛记录 · {season ? season.players.length : 0} 位选手</span>
-          <span>全库覆盖 2012–2026 共 15 赛季 · {totalAllRows.toLocaleString('en-US')} 条实测记录 · {totalAllPlayers.toLocaleString('en-US')} 人次档案</span>
+          <span>全库覆盖 2012–2026 共 15 赛季 · {totalAllRows.toLocaleString('en-US')} 条实测记录 · {totalAllPlayers.toLocaleString('en-US')} 人次档案{syncStamp ? ` · 自动同步 ${syncStamp}` : ''}</span>
         </div>
         <div className="hero-copy">
           <h1>
             <span className="h1-zh">CS2 职业赛事与选手实证观察室</span>
           </h1>
-          <p className="hero-lede">整合 2012–2026 共 15 个赛季分站赛事、25 届 Major 档案、CT/T 阵营与地图池、战术位置画像与 Rating 3.0 评选规则，支持同位置对比、社区言论求证、2026 封盘预测与全年 24 站 If 线复盘推演。</p>
+          <p className="hero-lede">2026 全年 24 站赛事已收官，HLTV 官方 Top 20 持续同步揭晓（{latestReveal2026 ? `已至 #${latestReveal2026.rank} ${latestReveal2026.name}，共 ${revealedCount2026}/20` : revealedRange2026}）。聚焦<b>同位置选手对比</b>、<b>受控工具调用 AI 问答求证</b>与<b>2026 全赛事 If 线反事实推演</b>，以 2012–2026 共 15 赛季实测数据为底座。</p>
           <div className="hero-cta-row">
-            <Link to="/scenarios" className="btn primary">2026 全赛事 If 线复盘 <ArrowRight size={18} weight="bold" /></Link>
-            <Link to="/compare" className="btn ghost">同位置选手对比</Link>
-            <Link to="/verify" className="btn ghost">社区言论求证</Link>
+            <Link to="/compare" className="btn primary">同位置选手对比 <ArrowRight size={18} weight="bold" /></Link>
+            <Link to="/verify" className="btn ghost">AI 实证问答与求证</Link>
+            <Link to="/scenarios" className="btn ghost">2026 If 线推演</Link>
           </div>
         </div>
         {lead && (
@@ -1075,20 +1081,20 @@ function Home() {
       </section>
 
       {year === '2026' && (
-        <section className="finale-strip" aria-label="2026 赛季收官速报">
+        <section className="finale-strip" aria-label="2026 赛季收官与 Top 20 揭晓速报">
           <div className="finale-strip-item">
-            <small>2026-12-13 收官 Major</small>
-            <strong>PGL 新加坡 Major：FURIA 3–1 NAVI · MVP molodoy (1.44)</strong>
+            <small>2026 全年 24 站已收官</small>
+            <strong>PGL 新加坡 Major：FURIA 3–1 NAVI · MVP molodoy + 9 位官方 EVP 已全量入库（24 MVP / 133 EVP）</strong>
           </div>
           <div className="finale-strip-item">
-            <small>2026 全年 24 站封盘</small>
-            <strong>ZywOo 6 MVP · donk 1.35 · m0NESY 8 EVP + 科隆 Major MVP · molodoy 新加坡 Major MVP</strong>
+            <small>HLTV 2026 Top 20 自动同步进度（{revealedCount2026}/20）</small>
+            <strong>{revealedEntries2026.length ? `已揭晓 ${revealedEntries2026.map(e => `#${e.rank} ${e.name}`).join(' · ')}` : '官方榜单持续同步中'}</strong>
           </div>
           <div className="finale-strip-item">
-            <small>HLTV 2026 Top 20</small>
-            <strong>12 月 23 日起揭晓 · 现已开放全年 24 站 If 线反事实改写</strong>
+            <small>开放上游每日自动同步</small>
+            <strong>{reveals2026?.next_reveal || '每日定时同步开放上游 · 现可自由对比与改写 2026 结局'}</strong>
           </div>
-          <Link to="/scenarios" className="btn primary finale-strip-cta">改写 2026 结局 →</Link>
+          <Link to="/rankings" className="btn primary finale-strip-cta">查看揭晓对照 →</Link>
         </section>
       )}
 
@@ -1142,7 +1148,7 @@ function Home() {
                   <div className="podium-strip">
                     {topPlayers.slice(0, 3).map((p, idx) => (
                       <Link to={'/players/' + route(p.id)} className="podium-card" key={p.id}>
-                        <span className="podium-rank">#{String((metric === 'overall' && p.official_rank) ? p.official_rank : (idx + 1)).padStart(2, '0')}</span>
+                        <span className="podium-rank">#{String((metric === 'overall' && hasCompleteOfficialBoard && p.official_rank) ? p.official_rank : (idx + 1)).padStart(2, '0')}</span>
                         <span className="podium-name">{p.name}</span>
                         <strong className="podium-rating">{f(p._stat?.value ?? p.rating_estimate)}</strong>
                         <span className="podium-metrics">收录 {p._stat?.maps ?? p.maps} 图 · {p.mvp} MVP · {p.evp} EVP{p.weighted_honor_score != null ? ` · 荣誉积分 ${f(p.weighted_honor_score)}` : ''}</span>
@@ -1198,15 +1204,15 @@ function Home() {
                     headers={
                       year === '2026'
                         ? ['综合排名', '选手', '加权荣誉积分', 'MVP / EVP', '样本图数', metric === 'overall' ? 'Rating 3.0' : metrics[metric], 'vs Top 5 / Top 10', '大型赛淘汰赛 / 总决赛', '选手档案']
-                        : [metric === 'overall' ? (rankedPlayers.length ? '官方名次' : '综合排序') : '当前范围排序', '选手', '样本图数', metric === 'overall' ? '赛季加权 Rating' : metrics[metric], 'MVP / EVP', 'CT / T 实测', '选手档案']
+                        : [metric === 'overall' ? (hasCompleteOfficialBoard ? '官方名次' : '综合排序') : '当前范围排序', '选手', '样本图数', metric === 'overall' ? '赛季加权 Rating' : metrics[metric], 'MVP / EVP', 'CT / T 实测', '选手档案']
                     }
                     rows={topPlayers.slice(0, 10).map((p, idx) => {
                       const val = p._stat?.value ?? p.rating_estimate;
                       const b26 = p.multi_tier_benchmarks?.blum_2026;
                       if (year === '2026') {
                         return [
-                          String((metric === 'overall' && p.official_rank) ? p.official_rank : (idx + 1)).padStart(2, '0'),
-                          <b className="player-cell">{p.name}</b>,
+                          String(idx + 1).padStart(2, '0'),
+                          <b className="player-cell">{p.name}{p.official_rank ? <small style={{ marginLeft: 6, color: 'var(--accent)', fontWeight: 600 }}>官方 #{p.official_rank}</small> : null}</b>,
                           p.weighted_honor_score != null ? <b>{f(p.weighted_honor_score)}</b> : '—',
                           `${p.mvp} / ${p.evp}`,
                           p._stat?.maps ?? p.maps,
@@ -1217,7 +1223,7 @@ function Home() {
                         ];
                       }
                       return [
-                        String((metric === 'overall' && p.official_rank) ? p.official_rank : (idx + 1)).padStart(2, '0'),
+                        String((metric === 'overall' && hasCompleteOfficialBoard && p.official_rank) ? p.official_rank : (idx + 1)).padStart(2, '0'),
                         <b className="player-cell">{p.name}</b>,
                         p._stat?.maps ?? p.maps,
                         <span className="rating-cell"><span>{f(val)}</span><i style={{ width: `${Math.max(6, ((val || 0) - 0.8) / (maxRating - 0.8) * 100)}%` }} /></span>,
@@ -1249,8 +1255,22 @@ function TacticalLines() {
 }
 
 function Compare() {
-  const { year, metric, pair, setPair, season, setUiContext } = useResearch();
+  const { year, metric, pair, setPair, season, setUiContext, setPrompt, setVerifyPrompt } = useResearch();
   const [r, setR] = useState(null);
+  const duelPresets = year === '2026' ? [
+    { label: 'ZywOo vs donk · 年度第一之争', pair: ['zywoo', 'donk'] },
+    { label: 'm0NESY vs molodoy · 双 Major MVP', pair: ['m0nesy', 'molodoy'] },
+    { label: 'HeavyGod (#14) vs NiKo (#15)', pair: ['heavygod', 'niko'] },
+    { label: 'xertioN (#18) vs YEKINDAR (#19)', pair: ['xertion', 'yekindar'] },
+    { label: 'KSCERATO vs ropz · 步枪与自由人', pair: ['kscerato', 'ropz'] }
+  ] : [];
+  const askAiAboutDuel = () => {
+    if (!r?.players || r.players.length < 2) return;
+    const [p0, p1] = r.players;
+    const qText = `请对比 ${year} 赛季 ${p0.name} 与 ${p1.name} 在 ${metrics[metric]}、大赛荣誉（MVP/EVP）与同位置表现上的核心差距。`;
+    setVerifyPrompt(qText);
+    location.hash = '/verify';
+  };
   useEffect(() => {
     if (r?.status === 'ready' && r.players?.length >= 2) {
       setUiContext?.(prev => ({
@@ -1277,6 +1297,21 @@ function Compare() {
         <section className="paper compare-paper">
           {!season ? <Empty /> : (
             <>
+              {duelPresets.length > 0 && (
+                <div className="query-quick-tags" style={{ marginBottom: 14 }}>
+                  <span>2026 热点对决</span>
+                  {duelPresets.map((dp, i) => (
+                    <button
+                      key={dp.label}
+                      type="button"
+                      className={'chip-btn ' + ((pair[0] === dp.pair[0] && pair[1] === dp.pair[1]) || (pair[0] === dp.pair[1] && pair[1] === dp.pair[0]) ? 'active' : '')}
+                      onClick={() => setPair(dp.pair)}
+                    >
+                      <b>0{i + 1}</b>{dp.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="compare-select">
                 <PlayerSelect label="选手 A" value={pair[0]} onChange={v => setPair([v, pair[1]])} />
                 <span className="versus">对阵</span>
@@ -1287,18 +1322,18 @@ function Compare() {
                 <>
                   <div className="duel-scoreboard">
                     <div className="duel-side">
-                      <span className="duel-player-name">{r.players[0]?.name}</span>
+                      <span className="duel-player-name">{r.players[0]?.name}{r.players[0]?.official_rank ? ` · 官方 #${r.players[0].official_rank}` : ''}</span>
                       <strong className="duel-rating-big">{f(r.stats[0]?.value)}</strong>
-                      <small>参赛地图：{r.stats[0]?.maps ?? '暂无'} 张</small>
+                      <small>参赛地图：{r.stats[0]?.maps ?? '暂无'} 张 · {r.players[0]?.mvp ?? 0} MVP / {r.players[0]?.evp ?? 0} EVP</small>
                     </div>
                     <div className="duel-center-delta">
                       <span>{metrics[metric]} 差值</span>
                       <strong>{r.status === 'ready' ? fsigned(r.delta, 4) : '暂无对比'}</strong>
                     </div>
                     <div className="duel-side right">
-                      <span className="duel-player-name">{r.players[1]?.name}</span>
+                      <span className="duel-player-name">{r.players[1]?.name}{r.players[1]?.official_rank ? ` · 官方 #${r.players[1].official_rank}` : ''}</span>
                       <strong className="duel-rating-big">{f(r.stats[1]?.value)}</strong>
-                      <small>参赛地图：{r.stats[1]?.maps ?? '暂无'} 张</small>
+                      <small>参赛地图：{r.stats[1]?.maps ?? '暂无'} 张 · {r.players[1]?.mvp ?? 0} MVP / {r.players[1]?.evp ?? 0} EVP</small>
                     </div>
                   </div>
                   <Table
@@ -1396,6 +1431,7 @@ function Compare() {
                   ) : null}
                   <footer className="compare-actions">
                   <Save title={r.players.map(p => p.name).join(' × ')} payload={{ type: 'compare', year, metric, pair, result: r }} />
+                  <button type="button" className="btn primary" disabled={!r?.players || r.players.length < 2} onClick={askAiAboutDuel}>让 AI 深度解读这场对决 <ArrowRight size={16} /></button>
                   </footer>
                 </>
               )}
@@ -1420,20 +1456,20 @@ function Verify() {
   const rules = bundle?.rules?.documents || [];
   const sampleClaims = [
     {
-      tag: '载物保枪虐菜 vs 洞克真神？',
-      text: '“ZywOo 全靠小组赛虐菜和残局保枪刷数据，打 Top 5 强队和决赛硬仗还得看真神 donk”？'
+      tag: 'HeavyGod #14 压过 NiKo #15？',
+      text: '“HeavyGod 凭双 Major EVP 拿到 2026 官方 #14，压过 #15 NiKo 和 #16 Wicadia，数据上站得住脚吗”？'
     },
     {
-      tag: '绿龙四保一吸血 vs 超精硬仗？',
-      text: '“donk 1.41 的逆天面板全靠绿龙四保一喂闪吸血和中小比赛炸鱼，遇上超级精英赛就哑火”？'
+      tag: 'ZywOo vs donk 年度第一？',
+      text: '“ZywOo 2026 全年 6 MVP / 7 EVP 与 1.38 Rating 领跑，donk 凭 3 MVP / 7 EVP 和强队火力还能争第一吗”？'
     },
     {
-      tag: '猎鹰双子星 EVP 陪跑与决赛隐身？',
-      text: '“m0NESY 和 NiKo 去猎鹰就是刷 EVP 陪跑，一进大型赛事总决赛就双双隐身拉胯”？'
+      tag: 'KSCERATO / m0NESY / molodoy 争前三？',
+      text: '“m0NESY 拿了科隆 Major MVP 和 8 个 EVP，对比 KSCERATO 与新加坡 Major MVP molodoy，谁更配 Top 3”？'
     },
     {
-      tag: '老六卖队友保枪 vs 大赛关键先生？',
-      text: '“ropz 和 sh1ro 纯靠残局卖队友保枪刷 K/D，没有大C带飞就是抱大腿混荣誉的体系老六”？'
+      tag: 'YEKINDAR #19 vs xertioN #18？',
+      text: '“YEKINDAR 拿了新加坡 Major 冠军（1 MVP 1 EVP）却排官方 #19，对比 1 MVP 3 EVP 的 #18 xertioN 差距在哪”？'
     }
   ];
   const followUpPrompts = [
@@ -1937,6 +1973,8 @@ function PlayerDetail({ id }) {
   const p = season?.players.find(p => p.id === id);
   const rolePlayer = bundle?.roles?.seasons?.[year]?.players?.find(rp => rp.id === id);
   const ver = bundle?.event_weights?.official_verifications?.[year]?.[id];
+  const officialCount = (season?.players || []).filter(x => x.official_rank != null).length;
+  const rankDisplay = p?.official_rank ? `#${p.official_rank}` : (year === '2026' && officialCount < 20 ? '待揭晓' : '未入榜');
   return (
     <>
       <Heading title={p ? `${p.name} · ${year} 赛季选手档案` : '选手档案'} subtitle="查看选手单赛季各站赛事成绩、场上位置特点、常用地图池与对阵强队表现。" />
@@ -1946,7 +1984,7 @@ function PlayerDetail({ id }) {
           <div className="profile-stats">
             <div><span>{p.weighted_honor_score != null ? '全年综合 Rating' : '赛季综合 Rating'}</span><strong>{f(p.rating_estimate)}</strong></div>
             <div><span>参赛总地图数</span><strong>{p.maps} 图</strong></div>
-            <div><span>{p.weighted_honor_score != null ? '年度排名 / MVP / EVP / 荣誉积分' : '年度排名 / MVP / EVP'}</span><strong>{p.official_rank ? '#' + p.official_rank : '未入榜'} / {p.mvp} / {p.evp}{p.weighted_honor_score != null ? ` / ${f(p.weighted_honor_score)}分` : ''}</strong></div>
+            <div><span>{p.weighted_honor_score != null ? '年度排名 / MVP / EVP / 荣誉积分' : '年度排名 / MVP / EVP'}</span><strong>{rankDisplay} / {p.mvp} / {p.evp}{p.weighted_honor_score != null ? ` / ${f(p.weighted_honor_score)}分` : ''}</strong></div>
           </div>
           <Note>本赛季共收录 {p.event_count ?? p.events.length} 站重点赛事（累计 {p.maps} 张比赛地图），主力效力战队为 {p.team || p.events?.[0]?.team || p.career_profile?.current_team || '—'}。赛季综合 Rating 按各站参赛地图数加权计算。</Note>
           {ver && (

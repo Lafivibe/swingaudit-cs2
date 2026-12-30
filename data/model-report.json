@@ -130,7 +130,7 @@
   "limitations": [
     "已整合 2012–2026 多源真实数据（IFTV + Ageha6912 + Santtu777 Top50 + markzhdan 76维 + ektarr + eupeutro + Valve VRS）",
     "历史留出回测（2018→2019 至 2024→2025 逐年前向滚动）检验跨年泛化，不代表赛前因果预测",
-    "2026 赛季封盘追踪榜基于 2026 全年 24 站已完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官），HLTV 官方 2026 Top 20 将于 2026-12-23 起陆续揭晓",
+    "2026 赛季封盘追踪榜基于 2026 全年 24 站已完赛实测（截至 2026-12-13 PGL Major Singapore 2026 收官，含新加坡 Major 9 位官方 EVP）；截至 2026-12-30，HLTV 官方 2026 Top 20 已揭晓 #20–#14，#1–#13 待陆续揭晓",
     "RF 与 GBR 残差归因采用单特征置均值边际贡献（Leave-One-Feature-Out Marginal），Ridge 采用标准化线性系数贡献"
   ],
   "rankings": [
@@ -49924,20 +49924,20 @@
       "maps": 184,
       "rating_estimate": 1.381,
       "mvp": 6,
-      "evp": 6,
+      "evp": 7,
       "official_verified_mvp": 8,
       "verification_note": "2025 赛季共斩获 8 次赛事 MVP（含两届 Major MVP，分站赛事表收录其中 7 次），位列年度第 1 名。",
-      "layer1_honor_raw": 127.7225,
-      "layer1_honor_score": 23.45,
+      "layer1_honor_raw": 133.2225,
+      "layer1_honor_score": 24.173,
       "layer2_residual_rf": 0.14,
       "layer2_residual_ridge": -2.198,
       "layer2_residual_gbr": -1.771,
-      "hybrid_score": 23.5898,
-      "hybrid_ridge_score": 21.2524,
-      "hybrid_gbr_score": 21.6786,
+      "hybrid_score": 24.3126,
+      "hybrid_ridge_score": 21.9752,
+      "hybrid_gbr_score": 22.4014,
       "breakdown": {
-        "raw_honor": 127.7225,
-        "award_component": 70.765,
+        "raw_honor": 133.2225,
+        "award_component": 76.265,
         "placement_component": 22.681,
         "performance_component": 34.276,
         "high_tier_maps": 184,
@@ -50001,14 +50001,14 @@
             "weighted_points": 10.22
           },
           {
-            "event": "BLAST Rivals 2026 Season 1",
-            "tier": "大型赛事",
-            "weight": 0.53,
-            "award": "MVP",
-            "team_place": "冠军",
-            "rating": 1.36,
-            "maps": 11,
-            "weighted_points": 10.12
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "八强",
+            "rating": 1.47,
+            "maps": 12,
+            "weighted_points": 10.2
           }
         ]
       },
@@ -50172,20 +50172,20 @@
       "maps": 166,
       "rating_estimate": 1.3463,
       "mvp": 3,
-      "evp": 6,
+      "evp": 7,
       "official_verified_mvp": 4,
       "verification_note": "2025 赛季收获 4 次赛事 MVP，全年赛事 Rating（1.44）与对阵 Top 5 强队表现（1.37）均居首位，因大赛 MVP 总数与 Major 冠军荣誉少于 ZywOo 位列年度第 2 名。",
-      "layer1_honor_raw": 91.4107,
-      "layer1_honor_score": 18.431,
+      "layer1_honor_raw": 96.9107,
+      "layer1_honor_score": 19.223,
       "layer2_residual_rf": 0.027,
       "layer2_residual_ridge": -2.043,
       "layer2_residual_gbr": -1.771,
-      "hybrid_score": 18.4584,
-      "hybrid_ridge_score": 16.3879,
-      "hybrid_gbr_score": 16.6595,
+      "hybrid_score": 19.2503,
+      "hybrid_ridge_score": 17.1797,
+      "hybrid_gbr_score": 17.4514,
       "breakdown": {
-        "raw_honor": 91.4107,
-        "award_component": 49.02,
+        "raw_honor": 96.9107,
+        "award_component": 54.52,
         "placement_component": 16.042,
         "performance_component": 26.349,
         "high_tier_maps": 157,
@@ -50249,14 +50249,14 @@
             "weighted_points": 9.18
           },
           {
-            "event": "BLAST Open Rotterdam 2026",
-            "tier": "精英赛",
-            "weight": 0.73,
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
             "award": "EVP",
             "team_place": "八强",
-            "rating": 1.65,
-            "maps": 8,
-            "weighted_points": 7.88
+            "rating": 1.27,
+            "maps": 15,
+            "weighted_points": 8.2
           }
         ]
       },
@@ -50412,6 +50412,254 @@
       "honor_baseline_rank": 2,
       "hybrid_rank": 2,
       "residual_rank_shift": 0
+    },
+    {
+      "id": "kscerato",
+      "name": "KSCERATO",
+      "official_rank": null,
+      "maps": 225,
+      "rating_estimate": 1.2085,
+      "mvp": 2,
+      "evp": 5,
+      "official_verified_mvp": 2,
+      "verification_note": null,
+      "layer1_honor_raw": 72.4106,
+      "layer1_honor_score": 15.584,
+      "layer2_residual_rf": 1.081,
+      "layer2_residual_ridge": -2.895,
+      "layer2_residual_gbr": 1.151,
+      "hybrid_score": 16.6656,
+      "hybrid_ridge_score": 12.6898,
+      "hybrid_gbr_score": 16.7356,
+      "breakdown": {
+        "raw_honor": 72.4106,
+        "award_component": 32.82,
+        "placement_component": 20.504,
+        "performance_component": 19.087,
+        "high_tier_maps": 216,
+        "high_tier_rating": 1.2089,
+        "elite_maps": 114,
+        "elite_rating": 1.2095,
+        "vs_top5": 1.13,
+        "vs_top10": 1.17,
+        "vs_top20": 1.19,
+        "hard_match_rating": 1.148,
+        "hard_match_delta": 0.028,
+        "key_events": [
+          {
+            "event": "BLAST Rivals Hong Kong 2026",
+            "tier": "大型赛事",
+            "weight": 0.69,
+            "award": "MVP",
+            "team_place": "冠军",
+            "rating": 1.55,
+            "maps": 10,
+            "weighted_points": 14.49
+          },
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "冠军",
+            "rating": 1.34,
+            "maps": 16,
+            "weighted_points": 12.4
+          },
+          {
+            "event": "IEM Krakow 2026",
+            "tier": "超级精英赛",
+            "weight": 0.9,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.17,
+            "maps": 20,
+            "weighted_points": 8.28
+          },
+          {
+            "event": "Esports World Cup 2026",
+            "tier": "精英赛",
+            "weight": 0.77,
+            "award": "EVP",
+            "team_place": "四强",
+            "rating": 1.23,
+            "maps": 16,
+            "weighted_points": 6.54
+          },
+          {
+            "event": "Thunderpick World Championship 2026",
+            "tier": "大型赛事",
+            "weight": 0.34,
+            "award": "MVP",
+            "team_place": "冠军",
+            "rating": 1.34,
+            "maps": 12,
+            "weighted_points": 6.43
+          },
+          {
+            "event": "IEM Rio 2026",
+            "tier": "大型赛事",
+            "weight": 0.65,
+            "award": "EVP",
+            "team_place": "四强",
+            "rating": 1.27,
+            "maps": 11,
+            "weighted_points": 5.79
+          }
+        ]
+      },
+      "feature_attributions": [
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1295,
+          "direction": "+",
+          "impact": 3.731
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.1285,
+          "direction": "+",
+          "impact": 1.887
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.5,
+          "direction": "+",
+          "impact": 1.396
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.028,
+          "direction": "+",
+          "impact": 0.684
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.2,
+          "direction": "+",
+          "impact": 0.618
+        }
+      ],
+      "feature_attributions_rf": [
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1295,
+          "direction": "+",
+          "impact": 3.731
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.1285,
+          "direction": "+",
+          "impact": 1.887
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.5,
+          "direction": "+",
+          "impact": 1.396
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.028,
+          "direction": "+",
+          "impact": 0.684
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.2,
+          "direction": "+",
+          "impact": 0.618
+        }
+      ],
+      "feature_attributions_ridge": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.5,
+          "direction": "-",
+          "impact": -1.42
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1295,
+          "direction": "+",
+          "impact": 0.577
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.2,
+          "direction": "-",
+          "impact": -0.441
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.028,
+          "direction": "-",
+          "impact": -0.303
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.1285,
+          "direction": "+",
+          "impact": 0.243
+        }
+      ],
+      "feature_attributions_gbr": [
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1295,
+          "direction": "+",
+          "impact": 4.088
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.1285,
+          "direction": "+",
+          "impact": 2.51
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.5,
+          "direction": "+",
+          "impact": 1.635
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.028,
+          "direction": "+",
+          "impact": 0.76
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.2,
+          "direction": "+",
+          "impact": 0.087
+        }
+      ],
+      "attribution_model": "rf_leave_one_out_marginal",
+      "honor_baseline_rank": 4,
+      "hybrid_rank": 3,
+      "residual_rank_shift": 1
     },
     {
       "id": "m0nesy",
@@ -50658,8 +50906,8 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 3,
-      "hybrid_rank": 3,
-      "residual_rank_shift": 0
+      "hybrid_rank": 4,
+      "residual_rank_shift": -1
     },
     {
       "id": "molodoy",
@@ -50902,254 +51150,6 @@
           "raw_feature": -0.064,
           "direction": "+",
           "impact": 0.0
-        }
-      ],
-      "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 4,
-      "hybrid_rank": 4,
-      "residual_rank_shift": 0
-    },
-    {
-      "id": "kscerato",
-      "name": "KSCERATO",
-      "official_rank": null,
-      "maps": 225,
-      "rating_estimate": 1.2085,
-      "mvp": 2,
-      "evp": 4,
-      "official_verified_mvp": 2,
-      "verification_note": null,
-      "layer1_honor_raw": 66.9106,
-      "layer1_honor_score": 14.723,
-      "layer2_residual_rf": 1.081,
-      "layer2_residual_ridge": -2.895,
-      "layer2_residual_gbr": 1.151,
-      "hybrid_score": 15.8039,
-      "hybrid_ridge_score": 11.8281,
-      "hybrid_gbr_score": 15.8739,
-      "breakdown": {
-        "raw_honor": 66.9106,
-        "award_component": 27.32,
-        "placement_component": 20.504,
-        "performance_component": 19.087,
-        "high_tier_maps": 216,
-        "high_tier_rating": 1.2089,
-        "elite_maps": 114,
-        "elite_rating": 1.2095,
-        "vs_top5": 1.13,
-        "vs_top10": 1.17,
-        "vs_top20": 1.19,
-        "hard_match_rating": 1.148,
-        "hard_match_delta": 0.028,
-        "key_events": [
-          {
-            "event": "BLAST Rivals Hong Kong 2026",
-            "tier": "大型赛事",
-            "weight": 0.69,
-            "award": "MVP",
-            "team_place": "冠军",
-            "rating": 1.55,
-            "maps": 10,
-            "weighted_points": 14.49
-          },
-          {
-            "event": "IEM Krakow 2026",
-            "tier": "超级精英赛",
-            "weight": 0.9,
-            "award": "EVP",
-            "team_place": "亚军",
-            "rating": 1.17,
-            "maps": 20,
-            "weighted_points": 8.28
-          },
-          {
-            "event": "PGL Major Singapore 2026",
-            "tier": "Major",
-            "weight": 1.0,
-            "award": "无",
-            "team_place": "冠军",
-            "rating": 1.34,
-            "maps": 16,
-            "weighted_points": 6.9
-          },
-          {
-            "event": "Esports World Cup 2026",
-            "tier": "精英赛",
-            "weight": 0.77,
-            "award": "EVP",
-            "team_place": "四强",
-            "rating": 1.23,
-            "maps": 16,
-            "weighted_points": 6.54
-          },
-          {
-            "event": "Thunderpick World Championship 2026",
-            "tier": "大型赛事",
-            "weight": 0.34,
-            "award": "MVP",
-            "team_place": "冠军",
-            "rating": 1.34,
-            "maps": 12,
-            "weighted_points": 6.43
-          },
-          {
-            "event": "IEM Rio 2026",
-            "tier": "大型赛事",
-            "weight": 0.65,
-            "award": "EVP",
-            "team_place": "四强",
-            "rating": 1.27,
-            "maps": 11,
-            "weighted_points": 5.79
-          }
-        ]
-      },
-      "feature_attributions": [
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.1295,
-          "direction": "+",
-          "impact": 3.731
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.1285,
-          "direction": "+",
-          "impact": 1.887
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.5,
-          "direction": "+",
-          "impact": 1.396
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.028,
-          "direction": "+",
-          "impact": 0.684
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.2,
-          "direction": "+",
-          "impact": 0.618
-        }
-      ],
-      "feature_attributions_rf": [
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.1295,
-          "direction": "+",
-          "impact": 3.731
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.1285,
-          "direction": "+",
-          "impact": 1.887
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.5,
-          "direction": "+",
-          "impact": 1.396
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.028,
-          "direction": "+",
-          "impact": 0.684
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.2,
-          "direction": "+",
-          "impact": 0.618
-        }
-      ],
-      "feature_attributions_ridge": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.5,
-          "direction": "-",
-          "impact": -1.42
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.1295,
-          "direction": "+",
-          "impact": 0.577
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.2,
-          "direction": "-",
-          "impact": -0.441
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.028,
-          "direction": "-",
-          "impact": -0.303
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.1285,
-          "direction": "+",
-          "impact": 0.243
-        }
-      ],
-      "feature_attributions_gbr": [
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.1295,
-          "direction": "+",
-          "impact": 4.088
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.1285,
-          "direction": "+",
-          "impact": 2.51
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.5,
-          "direction": "+",
-          "impact": 1.635
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.028,
-          "direction": "+",
-          "impact": 0.76
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.2,
-          "direction": "+",
-          "impact": 0.087
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
@@ -52115,31 +52115,31 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 16,
+      "honor_baseline_rank": 17,
       "hybrid_rank": 9,
-      "residual_rank_shift": 7
+      "residual_rank_shift": 8
     },
     {
       "id": "heavygod",
       "name": "HeavyGod",
-      "official_rank": null,
+      "official_rank": 14,
       "maps": 159,
       "rating_estimate": 1.1552,
       "mvp": 0,
-      "evp": 2,
+      "evp": 3,
       "official_verified_mvp": 0,
       "verification_note": null,
-      "layer1_honor_raw": 22.3854,
-      "layer1_honor_score": 6.693,
+      "layer1_honor_raw": 27.8854,
+      "layer1_honor_score": 7.84,
       "layer2_residual_rf": 0.515,
       "layer2_residual_ridge": -2.197,
       "layer2_residual_gbr": 1.734,
-      "hybrid_score": 7.2082,
-      "hybrid_ridge_score": 4.496,
-      "hybrid_gbr_score": 8.4264,
+      "hybrid_score": 8.3552,
+      "hybrid_ridge_score": 5.643,
+      "hybrid_gbr_score": 9.5734,
       "breakdown": {
-        "raw_honor": 22.3854,
-        "award_component": 7.26,
+        "raw_honor": 27.8854,
+        "award_component": 12.76,
         "placement_component": 4.855,
         "performance_component": 10.27,
         "high_tier_maps": 140,
@@ -52152,6 +52152,16 @@
         "hard_match_rating": 1.089,
         "hard_match_delta": -0.031,
         "key_events": [
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "四强",
+            "rating": 1.27,
+            "maps": 17,
+            "weighted_points": 8.9
+          },
           {
             "event": "IEM Cologne Major 2026",
             "tier": "Major",
@@ -52323,9 +52333,9 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 22,
+      "honor_baseline_rank": 20,
       "hybrid_rank": 10,
-      "residual_rank_shift": 12
+      "residual_rank_shift": 10
     },
     {
       "id": "w0nderful",
@@ -52334,20 +52344,20 @@
       "maps": 179,
       "rating_estimate": 1.1778,
       "mvp": 1,
-      "evp": 3,
+      "evp": 4,
       "official_verified_mvp": 1,
       "verification_note": null,
-      "layer1_honor_raw": 33.7794,
-      "layer1_honor_score": 9.0,
+      "layer1_honor_raw": 39.2794,
+      "layer1_honor_score": 10.033,
       "layer2_residual_rf": -3.055,
       "layer2_residual_ridge": -3.057,
       "layer2_residual_gbr": -4.067,
-      "hybrid_score": 5.9452,
-      "hybrid_ridge_score": 5.9437,
-      "hybrid_gbr_score": 4.9331,
+      "hybrid_score": 6.9778,
+      "hybrid_ridge_score": 6.9763,
+      "hybrid_gbr_score": 5.9657,
       "breakdown": {
-        "raw_honor": 33.7794,
-        "award_component": 12.765,
+        "raw_honor": 39.2794,
+        "award_component": 18.265,
         "placement_component": 10.604,
         "performance_component": 10.41,
         "high_tier_maps": 179,
@@ -52360,6 +52370,16 @@
         "hard_match_rating": 1.1025,
         "hard_match_delta": -0.0175,
         "key_events": [
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.22,
+            "maps": 20,
+            "weighted_points": 9.7
+          },
           {
             "event": "IEM Atlanta 2026",
             "tier": "大型赛事",
@@ -52399,16 +52419,6 @@
             "rating": 1.28,
             "maps": 9,
             "weighted_points": 4.28
-          },
-          {
-            "event": "PGL Major Singapore 2026",
-            "tier": "Major",
-            "weight": 1.0,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 1.22,
-            "maps": 20,
-            "weighted_points": 4.2
           },
           {
             "event": "BLAST Open Rotterdam 2026",
@@ -52571,14 +52581,14 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 12,
+      "honor_baseline_rank": 10,
       "hybrid_rank": 11,
-      "residual_rank_shift": 1
+      "residual_rank_shift": -1
     },
     {
       "id": "latto",
       "name": "latto",
-      "official_rank": null,
+      "official_rank": 17,
       "maps": 139,
       "rating_estimate": 1.1751,
       "mvp": 2,
@@ -52799,14 +52809,14 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 20,
+      "honor_baseline_rank": 22,
       "hybrid_rank": 12,
-      "residual_rank_shift": 8
+      "residual_rank_shift": 10
     },
     {
       "id": "yekindar",
       "name": "YEKINDAR",
-      "official_rank": null,
+      "official_rank": 19,
       "maps": 225,
       "rating_estimate": 1.0886,
       "mvp": 1,
@@ -53047,9 +53057,9 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 10,
+      "honor_baseline_rank": 11,
       "hybrid_rank": 13,
-      "residual_rank_shift": -3
+      "residual_rank_shift": -2
     },
     {
       "id": "spinx",
@@ -53290,9 +53300,257 @@
       "residual_rank_shift": -5
     },
     {
+      "id": "b1t",
+      "name": "b1t",
+      "official_rank": null,
+      "maps": 179,
+      "rating_estimate": 1.1556,
+      "mvp": 0,
+      "evp": 3,
+      "official_verified_mvp": 0,
+      "verification_note": null,
+      "layer1_honor_raw": 30.4198,
+      "layer1_honor_score": 8.347,
+      "layer2_residual_rf": -3.065,
+      "layer2_residual_ridge": -2.904,
+      "layer2_residual_gbr": -3.908,
+      "hybrid_score": 5.2819,
+      "hybrid_ridge_score": 5.4427,
+      "hybrid_gbr_score": 4.4387,
+      "breakdown": {
+        "raw_honor": 30.4198,
+        "award_component": 10.78,
+        "placement_component": 10.604,
+        "performance_component": 9.036,
+        "high_tier_maps": 179,
+        "high_tier_rating": 1.1556,
+        "elite_maps": 96,
+        "elite_rating": 1.1352,
+        "vs_top5": 1.07,
+        "vs_top10": 1.13,
+        "vs_top20": 1.14,
+        "hard_match_rating": 1.097,
+        "hard_match_delta": -0.023,
+        "key_events": [
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.21,
+            "maps": 20,
+            "weighted_points": 9.6
+          },
+          {
+            "event": "IEM Beijing 2026",
+            "tier": "大型赛事",
+            "weight": 0.57,
+            "award": "EVP",
+            "team_place": "四强",
+            "rating": 1.29,
+            "maps": 17,
+            "weighted_points": 5.19
+          },
+          {
+            "event": "IEM Atlanta 2026",
+            "tier": "大型赛事",
+            "weight": 0.39,
+            "award": "EVP",
+            "team_place": "冠军",
+            "rating": 1.24,
+            "maps": 16,
+            "weighted_points": 4.45
+          },
+          {
+            "event": "BLAST Open Rotterdam 2026",
+            "tier": "精英赛",
+            "weight": 0.73,
+            "award": "无",
+            "team_place": "亚军",
+            "rating": 1.08,
+            "maps": 14,
+            "weighted_points": 2.04
+          },
+          {
+            "event": "ESL Pro League Season 23",
+            "tier": "大型赛事",
+            "weight": 0.37,
+            "award": "无",
+            "team_place": "冠军",
+            "rating": 1.21,
+            "maps": 9,
+            "weighted_points": 2.01
+          },
+          {
+            "event": "BLAST Rivals 2026 Season 1",
+            "tier": "大型赛事",
+            "weight": 0.53,
+            "award": "无",
+            "team_place": "亚军",
+            "rating": 1.07,
+            "maps": 9,
+            "weighted_points": 1.42
+          }
+        ]
+      },
+      "feature_attributions": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -1.063
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0756,
+          "direction": "+",
+          "impact": 1.046
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.0552,
+          "direction": "+",
+          "impact": 0.649
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.023,
+          "direction": "+",
+          "impact": 0.146
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "+",
+          "impact": 0.078
+        }
+      ],
+      "feature_attributions_rf": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -1.063
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0756,
+          "direction": "+",
+          "impact": 1.046
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.0552,
+          "direction": "+",
+          "impact": 0.649
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.023,
+          "direction": "+",
+          "impact": 0.146
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "+",
+          "impact": 0.078
+        }
+      ],
+      "feature_attributions_ridge": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -1.407
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.0552,
+          "direction": "+",
+          "impact": 0.349
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "-",
+          "impact": -0.299
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0756,
+          "direction": "+",
+          "impact": 0.163
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.023,
+          "direction": "-",
+          "impact": -0.159
+        }
+      ],
+      "feature_attributions_gbr": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -1.797
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0756,
+          "direction": "+",
+          "impact": 1.148
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.0552,
+          "direction": "+",
+          "impact": 0.16
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "+",
+          "impact": 0.047
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.023,
+          "direction": "+",
+          "impact": 0.037
+        }
+      ],
+      "attribution_model": "rf_leave_one_out_marginal",
+      "honor_baseline_rank": 18,
+      "hybrid_rank": 15,
+      "residual_rank_shift": 3
+    },
+    {
       "id": "xertion",
       "name": "xertioN",
-      "official_rank": null,
+      "official_rank": 18,
       "maps": 200,
       "rating_estimate": 1.1317,
       "mvp": 1,
@@ -53533,14 +53791,252 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 11,
-      "hybrid_rank": 15,
+      "honor_baseline_rank": 12,
+      "hybrid_rank": 16,
+      "residual_rank_shift": -4
+    },
+    {
+      "id": "makazze",
+      "name": "makazze",
+      "official_rank": null,
+      "maps": 179,
+      "rating_estimate": 1.1156,
+      "mvp": 1,
+      "evp": 3,
+      "official_verified_mvp": 1,
+      "verification_note": null,
+      "layer1_honor_raw": 34.0807,
+      "layer1_honor_score": 9.058,
+      "layer2_residual_rf": -4.618,
+      "layer2_residual_ridge": -2.903,
+      "layer2_residual_gbr": -5.587,
+      "hybrid_score": 4.4401,
+      "hybrid_ridge_score": 6.1551,
+      "hybrid_gbr_score": 3.471,
+      "breakdown": {
+        "raw_honor": 34.0807,
+        "award_component": 16.87,
+        "placement_component": 10.604,
+        "performance_component": 6.607,
+        "high_tier_maps": 179,
+        "high_tier_rating": 1.1156,
+        "elite_maps": 96,
+        "elite_rating": 1.094,
+        "vs_top5": 0.99,
+        "vs_top10": 1.08,
+        "vs_top20": 1.1,
+        "hard_match_rating": 1.0305,
+        "hard_match_delta": -0.0895,
+        "key_events": [
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.19,
+            "maps": 20,
+            "weighted_points": 9.4
+          },
+          {
+            "event": "ESL Pro League Season 23",
+            "tier": "大型赛事",
+            "weight": 0.37,
+            "award": "MVP",
+            "team_place": "冠军",
+            "rating": 1.41,
+            "maps": 9,
+            "weighted_points": 7.12
+          },
+          {
+            "event": "BLAST Open Rotterdam 2026",
+            "tier": "精英赛",
+            "weight": 0.73,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.22,
+            "maps": 14,
+            "weighted_points": 7.08
+          },
+          {
+            "event": "BLAST Rivals 2026 Season 1",
+            "tier": "大型赛事",
+            "weight": 0.53,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.26,
+            "maps": 9,
+            "weighted_points": 5.24
+          },
+          {
+            "event": "IEM Atlanta 2026",
+            "tier": "大型赛事",
+            "weight": 0.39,
+            "award": "无",
+            "team_place": "冠军",
+            "rating": 1.09,
+            "maps": 16,
+            "weighted_points": 1.72
+          }
+        ]
+      },
+      "feature_attributions": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -2.498
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.014,
+          "direction": "+",
+          "impact": 0.248
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.0895,
+          "direction": "+",
+          "impact": 0.091
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "-",
+          "impact": -0.039
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0356,
+          "direction": "-",
+          "impact": -0.021
+        }
+      ],
+      "feature_attributions_rf": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -2.498
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.014,
+          "direction": "+",
+          "impact": 0.248
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.0895,
+          "direction": "+",
+          "impact": 0.091
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "-",
+          "impact": -0.039
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0356,
+          "direction": "-",
+          "impact": -0.021
+        }
+      ],
+      "feature_attributions_ridge": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -1.407
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "-",
+          "impact": -0.299
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.014,
+          "direction": "+",
+          "impact": 0.223
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0356,
+          "direction": "+",
+          "impact": 0.103
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.0895,
+          "direction": "+",
+          "impact": 0.028
+        }
+      ],
+      "feature_attributions_gbr": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 1.4917,
+          "direction": "-",
+          "impact": -3.595
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0356,
+          "direction": "-",
+          "impact": -0.455
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 1.0,
+          "direction": "+",
+          "impact": 0.047
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.014,
+          "direction": "+",
+          "impact": 0.0
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": -0.0895,
+          "direction": "+",
+          "impact": 0.0
+        }
+      ],
+      "attribution_model": "rf_leave_one_out_marginal",
+      "honor_baseline_rank": 13,
+      "hybrid_rank": 17,
       "residual_rank_shift": -4
     },
     {
       "id": "niko",
       "name": "NiKo",
-      "official_rank": null,
+      "official_rank": 15,
       "maps": 175,
       "rating_estimate": 1.1167,
       "mvp": 1,
@@ -53771,257 +54267,9 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 13,
-      "hybrid_rank": 16,
-      "residual_rank_shift": -3
-    },
-    {
-      "id": "b1t",
-      "name": "b1t",
-      "official_rank": null,
-      "maps": 179,
-      "rating_estimate": 1.1556,
-      "mvp": 0,
-      "evp": 2,
-      "official_verified_mvp": 0,
-      "verification_note": null,
-      "layer1_honor_raw": 24.9198,
-      "layer1_honor_score": 7.23,
-      "layer2_residual_rf": -3.065,
-      "layer2_residual_ridge": -2.904,
-      "layer2_residual_gbr": -3.908,
-      "hybrid_score": 4.1655,
-      "hybrid_ridge_score": 4.3263,
-      "hybrid_gbr_score": 3.3223,
-      "breakdown": {
-        "raw_honor": 24.9198,
-        "award_component": 5.28,
-        "placement_component": 10.604,
-        "performance_component": 9.036,
-        "high_tier_maps": 179,
-        "high_tier_rating": 1.1556,
-        "elite_maps": 96,
-        "elite_rating": 1.1352,
-        "vs_top5": 1.07,
-        "vs_top10": 1.13,
-        "vs_top20": 1.14,
-        "hard_match_rating": 1.097,
-        "hard_match_delta": -0.023,
-        "key_events": [
-          {
-            "event": "IEM Beijing 2026",
-            "tier": "大型赛事",
-            "weight": 0.57,
-            "award": "EVP",
-            "team_place": "四强",
-            "rating": 1.29,
-            "maps": 17,
-            "weighted_points": 5.19
-          },
-          {
-            "event": "IEM Atlanta 2026",
-            "tier": "大型赛事",
-            "weight": 0.39,
-            "award": "EVP",
-            "team_place": "冠军",
-            "rating": 1.24,
-            "maps": 16,
-            "weighted_points": 4.45
-          },
-          {
-            "event": "PGL Major Singapore 2026",
-            "tier": "Major",
-            "weight": 1.0,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 1.21,
-            "maps": 20,
-            "weighted_points": 4.1
-          },
-          {
-            "event": "BLAST Open Rotterdam 2026",
-            "tier": "精英赛",
-            "weight": 0.73,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 1.08,
-            "maps": 14,
-            "weighted_points": 2.04
-          },
-          {
-            "event": "ESL Pro League Season 23",
-            "tier": "大型赛事",
-            "weight": 0.37,
-            "award": "无",
-            "team_place": "冠军",
-            "rating": 1.21,
-            "maps": 9,
-            "weighted_points": 2.01
-          },
-          {
-            "event": "BLAST Rivals 2026 Season 1",
-            "tier": "大型赛事",
-            "weight": 0.53,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 1.07,
-            "maps": 9,
-            "weighted_points": 1.42
-          }
-        ]
-      },
-      "feature_attributions": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -1.063
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0756,
-          "direction": "+",
-          "impact": 1.046
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.0552,
-          "direction": "+",
-          "impact": 0.649
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.023,
-          "direction": "+",
-          "impact": 0.146
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "+",
-          "impact": 0.078
-        }
-      ],
-      "feature_attributions_rf": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -1.063
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0756,
-          "direction": "+",
-          "impact": 1.046
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.0552,
-          "direction": "+",
-          "impact": 0.649
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.023,
-          "direction": "+",
-          "impact": 0.146
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "+",
-          "impact": 0.078
-        }
-      ],
-      "feature_attributions_ridge": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -1.407
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.0552,
-          "direction": "+",
-          "impact": 0.349
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "-",
-          "impact": -0.299
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0756,
-          "direction": "+",
-          "impact": 0.163
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.023,
-          "direction": "-",
-          "impact": -0.159
-        }
-      ],
-      "feature_attributions_gbr": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -1.797
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0756,
-          "direction": "+",
-          "impact": 1.148
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.0552,
-          "direction": "+",
-          "impact": 0.16
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "+",
-          "impact": 0.047
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.023,
-          "direction": "+",
-          "impact": 0.037
-        }
-      ],
-      "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 21,
-      "hybrid_rank": 17,
-      "residual_rank_shift": 4
+      "honor_baseline_rank": 14,
+      "hybrid_rank": 18,
+      "residual_rank_shift": -4
     },
     {
       "id": "yuurih",
@@ -54267,14 +54515,14 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 14,
-      "hybrid_rank": 18,
+      "honor_baseline_rank": 15,
+      "hybrid_rank": 19,
       "residual_rank_shift": -4
     },
     {
       "id": "wicadia",
       "name": "Wicadia",
-      "official_rank": null,
+      "official_rank": 16,
       "maps": 166,
       "rating_estimate": 1.1099,
       "mvp": 0,
@@ -54505,8 +54753,8 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 15,
-      "hybrid_rank": 19,
+      "honor_baseline_rank": 16,
+      "hybrid_rank": 20,
       "residual_rank_shift": -4
     },
     {
@@ -54753,247 +55001,217 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 17,
-      "hybrid_rank": 20,
-      "residual_rank_shift": -3
+      "honor_baseline_rank": 19,
+      "hybrid_rank": 21,
+      "residual_rank_shift": -2
     },
     {
-      "id": "makazze",
-      "name": "makazze",
+      "id": "xfl0ud",
+      "name": "xfl0ud",
       "official_rank": null,
-      "maps": 179,
-      "rating_estimate": 1.1156,
-      "mvp": 1,
+      "maps": 69,
+      "rating_estimate": 1.0946,
+      "mvp": 0,
       "evp": 2,
-      "official_verified_mvp": 1,
+      "official_verified_mvp": 0,
       "verification_note": null,
-      "layer1_honor_raw": 28.5807,
-      "layer1_honor_score": 7.98,
-      "layer2_residual_rf": -4.618,
-      "layer2_residual_ridge": -2.903,
-      "layer2_residual_gbr": -5.587,
-      "hybrid_score": 3.362,
-      "hybrid_ridge_score": 5.077,
-      "hybrid_gbr_score": 2.3929,
+      "layer1_honor_raw": 16.7513,
+      "layer1_honor_score": 5.432,
+      "layer2_residual_rf": -2.214,
+      "layer2_residual_ridge": -1.407,
+      "layer2_residual_gbr": -1.819,
+      "hybrid_score": 3.2175,
+      "hybrid_ridge_score": 4.0246,
+      "hybrid_gbr_score": 3.6128,
       "breakdown": {
-        "raw_honor": 28.5807,
-        "award_component": 11.37,
-        "placement_component": 10.604,
-        "performance_component": 6.607,
-        "high_tier_maps": 179,
-        "high_tier_rating": 1.1156,
-        "elite_maps": 96,
-        "elite_rating": 1.094,
-        "vs_top5": 0.99,
-        "vs_top10": 1.08,
+        "raw_honor": 16.7513,
+        "award_component": 9.735,
+        "placement_component": 3.635,
+        "performance_component": 3.381,
+        "high_tier_maps": 69,
+        "high_tier_rating": 1.0946,
+        "elite_maps": 42,
+        "elite_rating": 1.129,
+        "vs_top5": 1.13,
+        "vs_top10": 1.13,
         "vs_top20": 1.1,
-        "hard_match_rating": 1.0305,
-        "hard_match_delta": -0.0895,
+        "hard_match_rating": 1.13,
+        "hard_match_delta": 0.01,
         "key_events": [
-          {
-            "event": "ESL Pro League Season 23",
-            "tier": "大型赛事",
-            "weight": 0.37,
-            "award": "MVP",
-            "team_place": "冠军",
-            "rating": 1.41,
-            "maps": 9,
-            "weighted_points": 7.12
-          },
-          {
-            "event": "BLAST Open Rotterdam 2026",
-            "tier": "精英赛",
-            "weight": 0.73,
-            "award": "EVP",
-            "team_place": "亚军",
-            "rating": 1.22,
-            "maps": 14,
-            "weighted_points": 7.08
-          },
-          {
-            "event": "BLAST Rivals 2026 Season 1",
-            "tier": "大型赛事",
-            "weight": 0.53,
-            "award": "EVP",
-            "team_place": "亚军",
-            "rating": 1.26,
-            "maps": 9,
-            "weighted_points": 5.24
-          },
           {
             "event": "PGL Major Singapore 2026",
             "tier": "Major",
             "weight": 1.0,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 1.19,
-            "maps": 20,
-            "weighted_points": 3.9
+            "award": "EVP",
+            "team_place": "八强",
+            "rating": 1.29,
+            "maps": 9,
+            "weighted_points": 8.16
           },
           {
-            "event": "IEM Atlanta 2026",
-            "tier": "大型赛事",
-            "weight": 0.39,
-            "award": "无",
-            "team_place": "冠军",
-            "rating": 1.09,
+            "event": "Esports World Cup 2026",
+            "tier": "精英赛",
+            "weight": 0.77,
+            "award": "EVP",
+            "team_place": "亚军",
+            "rating": 1.14,
             "maps": 16,
-            "weighted_points": 1.72
+            "weighted_points": 6.85
           }
         ]
       },
       "feature_attributions": [
         {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0146,
           "direction": "-",
-          "impact": -2.498
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.014,
-          "direction": "+",
-          "impact": 0.248
+          "impact": -0.125
         },
         {
           "key": "hard_opponent_delta",
           "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0895,
-          "direction": "+",
-          "impact": 0.091
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
+          "raw_feature": 0.01,
           "direction": "-",
-          "impact": -0.039
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0356,
-          "direction": "-",
-          "impact": -0.021
-        }
-      ],
-      "feature_attributions_rf": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -2.498
+          "impact": -0.072
         },
         {
           "key": "elite_tier_excess",
           "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.014,
-          "direction": "+",
-          "impact": 0.248
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0895,
-          "direction": "+",
-          "impact": 0.091
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
+          "raw_feature": 0.049,
           "direction": "-",
-          "impact": -0.039
+          "impact": -0.063
         },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0356,
-          "direction": "-",
-          "impact": -0.021
-        }
-      ],
-      "feature_attributions_ridge": [
         {
           "key": "high_tier_sample_maps",
           "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -1.407
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "-",
-          "impact": -0.299
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.014,
-          "direction": "+",
-          "impact": 0.223
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0356,
-          "direction": "+",
-          "impact": 0.103
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0895,
-          "direction": "+",
-          "impact": 0.028
-        }
-      ],
-      "feature_attributions_gbr": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 1.4917,
-          "direction": "-",
-          "impact": -3.595
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0356,
-          "direction": "-",
-          "impact": -0.455
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 1.0,
-          "direction": "+",
-          "impact": 0.047
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.014,
+          "raw_feature": 0.575,
           "direction": "+",
           "impact": 0.0
         },
         {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.5333,
+          "direction": "+",
+          "impact": 0.0
+        }
+      ],
+      "feature_attributions_rf": [
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0146,
+          "direction": "-",
+          "impact": -0.125
+        },
+        {
           "key": "hard_opponent_delta",
           "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0895,
+          "raw_feature": 0.01,
+          "direction": "-",
+          "impact": -0.072
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.049,
+          "direction": "-",
+          "impact": -0.063
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.575,
+          "direction": "+",
+          "impact": 0.0
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.5333,
+          "direction": "+",
+          "impact": 0.0
+        }
+      ],
+      "feature_attributions_ridge": [
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.049,
+          "direction": "+",
+          "impact": 0.33
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.01,
+          "direction": "-",
+          "impact": -0.252
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0146,
+          "direction": "+",
+          "impact": 0.071
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.575,
+          "direction": "-",
+          "impact": -0.039
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.5333,
+          "direction": "+",
+          "impact": 0.033
+        }
+      ],
+      "feature_attributions_gbr": [
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.01,
+          "direction": "+",
+          "impact": 0.386
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0146,
+          "direction": "-",
+          "impact": -0.151
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.049,
+          "direction": "+",
+          "impact": 0.0
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.575,
+          "direction": "+",
+          "impact": 0.0
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.5333,
           "direction": "+",
           "impact": 0.0
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 18,
-      "hybrid_rank": 21,
-      "residual_rank_shift": -3
+      "honor_baseline_rank": 25,
+      "hybrid_rank": 22,
+      "residual_rank_shift": 3
     },
     {
       "id": "torzsi",
@@ -55229,9 +55447,9 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 19,
-      "hybrid_rank": 22,
-      "residual_rank_shift": -3
+      "honor_baseline_rank": 21,
+      "hybrid_rank": 23,
+      "residual_rank_shift": -2
     },
     {
       "id": "910",
@@ -55447,8 +55665,8 @@
         }
       ],
       "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 28,
-      "hybrid_rank": 23,
+      "honor_baseline_rank": 29,
+      "hybrid_rank": 24,
       "residual_rank_shift": 5
     },
     {
@@ -55696,8 +55914,8 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 23,
-      "hybrid_rank": 24,
-      "residual_rank_shift": -1
+      "hybrid_rank": 25,
+      "residual_rank_shift": -2
     },
     {
       "id": "syph0",
@@ -55894,8 +56112,8 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 46,
-      "hybrid_rank": 25,
-      "residual_rank_shift": 21
+      "hybrid_rank": 26,
+      "residual_rank_shift": 20
     },
     {
       "id": "xelex",
@@ -56122,8 +56340,8 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 24,
-      "hybrid_rank": 26,
-      "residual_rank_shift": -2
+      "hybrid_rank": 27,
+      "residual_rank_shift": -3
     },
     {
       "id": "magnojez",
@@ -56330,8 +56548,206 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 33,
-      "hybrid_rank": 27,
-      "residual_rank_shift": 6
+      "hybrid_rank": 28,
+      "residual_rank_shift": 5
+    },
+    {
+      "id": "krimbo",
+      "name": "Krimbo",
+      "official_rank": null,
+      "maps": 18,
+      "rating_estimate": 1.1111,
+      "mvp": 0,
+      "evp": 1,
+      "official_verified_mvp": 0,
+      "verification_note": null,
+      "layer1_honor_raw": 7.3,
+      "layer1_honor_score": 2.987,
+      "layer2_residual_rf": -0.863,
+      "layer2_residual_ridge": -0.406,
+      "layer2_residual_gbr": -1.104,
+      "hybrid_score": 2.1241,
+      "hybrid_ridge_score": 2.5812,
+      "hybrid_gbr_score": 1.8833,
+      "breakdown": {
+        "raw_honor": 7.3,
+        "award_component": 5.5,
+        "placement_component": 0.5,
+        "performance_component": 1.3,
+        "high_tier_maps": 18,
+        "high_tier_rating": 1.1111,
+        "elite_maps": 14,
+        "elite_rating": 1.18,
+        "vs_top5": null,
+        "vs_top10": null,
+        "vs_top20": null,
+        "hard_match_rating": 1.18,
+        "hard_match_delta": 0.045,
+        "key_events": [
+          {
+            "event": "PGL Major Singapore 2026",
+            "tier": "Major",
+            "weight": 1.0,
+            "award": "EVP",
+            "team_place": "八强",
+            "rating": 1.18,
+            "maps": 14,
+            "weighted_points": 7.3
+          }
+        ]
+      },
+      "feature_attributions": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.15,
+          "direction": "+",
+          "impact": 0.585
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.1333,
+          "direction": "+",
+          "impact": 0.477
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0311,
+          "direction": "-",
+          "impact": -0.103
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1,
+          "direction": "+",
+          "impact": 0.02
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.045,
+          "direction": "-",
+          "impact": -0.02
+        }
+      ],
+      "feature_attributions_rf": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.15,
+          "direction": "+",
+          "impact": 0.585
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.1333,
+          "direction": "+",
+          "impact": 0.477
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0311,
+          "direction": "-",
+          "impact": -0.103
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1,
+          "direction": "+",
+          "impact": 0.02
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.045,
+          "direction": "-",
+          "impact": -0.02
+        }
+      ],
+      "feature_attributions_ridge": [
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.15,
+          "direction": "+",
+          "impact": 0.596
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1,
+          "direction": "+",
+          "impact": 0.487
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.045,
+          "direction": "-",
+          "impact": -0.351
+        },
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.1333,
+          "direction": "+",
+          "impact": 0.317
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0311,
+          "direction": "+",
+          "impact": 0.096
+        }
+      ],
+      "feature_attributions_gbr": [
+        {
+          "key": "season_event_depth",
+          "label": "全年参赛站数深度",
+          "raw_feature": 0.1333,
+          "direction": "+",
+          "impact": 0.809
+        },
+        {
+          "key": "elite_tier_excess",
+          "label": "Major/超精/精英赛硬仗表现",
+          "raw_feature": 0.1,
+          "direction": "-",
+          "impact": -0.218
+        },
+        {
+          "key": "overall_rating_excess",
+          "label": "整体加权 Rating 贡献",
+          "raw_feature": 0.0311,
+          "direction": "-",
+          "impact": -0.182
+        },
+        {
+          "key": "high_tier_sample_maps",
+          "label": "高级别赛事样本图数保障",
+          "raw_feature": 0.15,
+          "direction": "+",
+          "impact": 0.055
+        },
+        {
+          "key": "hard_opponent_delta",
+          "label": "对阵 Top 5/10 强敌抗压差值",
+          "raw_feature": 0.045,
+          "direction": "-",
+          "impact": -0.026
+        }
+      ],
+      "attribution_model": "rf_leave_one_out_marginal",
+      "honor_baseline_rank": 47,
+      "hybrid_rank": 29,
+      "residual_rank_shift": 18
     },
     {
       "id": "zorte",
@@ -56538,414 +56954,153 @@
       ],
       "attribution_model": "rf_leave_one_out_marginal",
       "honor_baseline_rank": 38,
-      "hybrid_rank": 28,
-      "residual_rank_shift": 10
-    },
-    {
-      "id": "xfl0ud",
-      "name": "xfl0ud",
-      "official_rank": null,
-      "maps": 69,
-      "rating_estimate": 1.0946,
-      "mvp": 0,
-      "evp": 1,
-      "official_verified_mvp": 0,
-      "verification_note": null,
-      "layer1_honor_raw": 11.2513,
-      "layer1_honor_score": 4.078,
-      "layer2_residual_rf": -2.214,
-      "layer2_residual_ridge": -1.407,
-      "layer2_residual_gbr": -1.819,
-      "hybrid_score": 1.8642,
-      "hybrid_ridge_score": 2.6712,
-      "hybrid_gbr_score": 2.2594,
-      "breakdown": {
-        "raw_honor": 11.2513,
-        "award_component": 4.235,
-        "placement_component": 3.635,
-        "performance_component": 3.381,
-        "high_tier_maps": 69,
-        "high_tier_rating": 1.0946,
-        "elite_maps": 42,
-        "elite_rating": 1.129,
-        "vs_top5": 1.13,
-        "vs_top10": 1.13,
-        "vs_top20": 1.1,
-        "hard_match_rating": 1.13,
-        "hard_match_delta": 0.01,
-        "key_events": [
-          {
-            "event": "Esports World Cup 2026",
-            "tier": "精英赛",
-            "weight": 0.77,
-            "award": "EVP",
-            "team_place": "亚军",
-            "rating": 1.14,
-            "maps": 16,
-            "weighted_points": 6.85
-          }
-        ]
-      },
-      "feature_attributions": [
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0146,
-          "direction": "-",
-          "impact": -0.125
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.01,
-          "direction": "-",
-          "impact": -0.072
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.049,
-          "direction": "-",
-          "impact": -0.063
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.575,
-          "direction": "+",
-          "impact": 0.0
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.5333,
-          "direction": "+",
-          "impact": 0.0
-        }
-      ],
-      "feature_attributions_rf": [
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0146,
-          "direction": "-",
-          "impact": -0.125
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.01,
-          "direction": "-",
-          "impact": -0.072
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.049,
-          "direction": "-",
-          "impact": -0.063
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.575,
-          "direction": "+",
-          "impact": 0.0
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.5333,
-          "direction": "+",
-          "impact": 0.0
-        }
-      ],
-      "feature_attributions_ridge": [
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.049,
-          "direction": "+",
-          "impact": 0.33
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.01,
-          "direction": "-",
-          "impact": -0.252
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0146,
-          "direction": "+",
-          "impact": 0.071
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.575,
-          "direction": "-",
-          "impact": -0.039
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.5333,
-          "direction": "+",
-          "impact": 0.033
-        }
-      ],
-      "feature_attributions_gbr": [
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": 0.01,
-          "direction": "+",
-          "impact": 0.386
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": 0.0146,
-          "direction": "-",
-          "impact": -0.151
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": 0.049,
-          "direction": "+",
-          "impact": 0.0
-        },
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.575,
-          "direction": "+",
-          "impact": 0.0
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.5333,
-          "direction": "+",
-          "impact": 0.0
-        }
-      ],
-      "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 31,
-      "hybrid_rank": 29,
-      "residual_rank_shift": 2
-    },
-    {
-      "id": "belchonokk",
-      "name": "BELCHONOKK",
-      "official_rank": null,
-      "maps": 111,
-      "rating_estimate": 0.962,
-      "mvp": 0,
-      "evp": 0,
-      "official_verified_mvp": 0,
-      "verification_note": null,
-      "layer1_honor_raw": 7.059,
-      "layer1_honor_score": 2.916,
-      "layer2_residual_rf": -1.087,
-      "layer2_residual_ridge": -2.089,
-      "layer2_residual_gbr": -0.438,
-      "hybrid_score": 1.8287,
-      "hybrid_ridge_score": 0.8262,
-      "hybrid_gbr_score": 2.478,
-      "breakdown": {
-        "raw_honor": 7.059,
-        "award_component": 0.0,
-        "placement_component": 5.956,
-        "performance_component": 1.103,
-        "high_tier_maps": 90,
-        "high_tier_rating": 0.9889,
-        "elite_maps": 75,
-        "elite_rating": 0.9868,
-        "vs_top5": null,
-        "vs_top10": null,
-        "vs_top20": null,
-        "hard_match_rating": 0.9868,
-        "hard_match_delta": -0.0999,
-        "key_events": [
-          {
-            "event": "PGL Cluj-Napoca 2026",
-            "tier": "精英赛",
-            "weight": 0.75,
-            "award": "无",
-            "team_place": "亚军",
-            "rating": 0.94,
-            "maps": 22,
-            "weighted_points": 1.88
-          },
-          {
-            "event": "BLAST Bounty 2026 Season 1 Finals",
-            "tier": "大型赛事",
-            "weight": 0.35,
-            "award": "无",
-            "team_place": "冠军",
-            "rating": 1.06,
-            "maps": 8,
-            "weighted_points": 1.43
-          }
-        ]
-      },
-      "feature_attributions": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.75,
-          "direction": "+",
-          "impact": 0.333
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": -0.118,
-          "direction": "+",
-          "impact": 0.291
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0999,
-          "direction": "+",
-          "impact": 0.025
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.6667,
-          "direction": "+",
-          "impact": 0.024
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": -0.0932,
-          "direction": "+",
-          "impact": 0.01
-        }
-      ],
-      "feature_attributions_rf": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.75,
-          "direction": "+",
-          "impact": 0.333
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": -0.118,
-          "direction": "+",
-          "impact": 0.291
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0999,
-          "direction": "+",
-          "impact": 0.025
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.6667,
-          "direction": "+",
-          "impact": 0.024
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": -0.0932,
-          "direction": "+",
-          "impact": 0.01
-        }
-      ],
-      "feature_attributions_ridge": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.75,
-          "direction": "-",
-          "impact": -0.3
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": -0.118,
-          "direction": "-",
-          "impact": -0.128
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": -0.0932,
-          "direction": "-",
-          "impact": -0.106
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.6667,
-          "direction": "-",
-          "impact": -0.062
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0999,
-          "direction": "+",
-          "impact": 0.058
-        }
-      ],
-      "feature_attributions_gbr": [
-        {
-          "key": "high_tier_sample_maps",
-          "label": "高级别赛事样本图数保障",
-          "raw_feature": 0.75,
-          "direction": "+",
-          "impact": 1.278
-        },
-        {
-          "key": "hard_opponent_delta",
-          "label": "对阵 Top 5/10 强敌抗压差值",
-          "raw_feature": -0.0999,
-          "direction": "+",
-          "impact": 0.18
-        },
-        {
-          "key": "overall_rating_excess",
-          "label": "整体加权 Rating 贡献",
-          "raw_feature": -0.118,
-          "direction": "+",
-          "impact": 0.086
-        },
-        {
-          "key": "season_event_depth",
-          "label": "全年参赛站数深度",
-          "raw_feature": 0.6667,
-          "direction": "+",
-          "impact": 0.014
-        },
-        {
-          "key": "elite_tier_excess",
-          "label": "Major/超精/精英赛硬仗表现",
-          "raw_feature": -0.0932,
-          "direction": "+",
-          "impact": 0.0
-        }
-      ],
-      "attribution_model": "rf_leave_one_out_marginal",
-      "honor_baseline_rank": 51,
       "hybrid_rank": 30,
-      "residual_rank_shift": 21
+      "residual_rank_shift": 8
     }
-  ]
+  ],
+  "official_top20_2026": {
+    "season": "2026",
+    "as_of": "2026-12-30",
+    "status": "revealing",
+    "revealed_count": 7,
+    "total_slots": 20,
+    "revealed_range": "#20–#14",
+    "next_reveal": "#13 待揭晓（每日 17:00 CET 公布；Top 3 将于 2027-01-09 贝尔格莱德 HLTV Awards 现场揭晓）",
+    "intro_source_url": "https://www.hltv.org/news/46291/top-20-players-of-2026-introduction",
+    "entries": [
+      {
+        "rank": 14,
+        "player_id": "heavygod",
+        "name": "HeavyGod",
+        "team": "G2",
+        "reveal_date": "2026-12-29",
+        "hltv_rating_note": "1.14+（双 Major 均分 1.25）",
+        "awards_note": "3 EVP（含科隆 & 新加坡双 Major EVP）",
+        "highlight_zh": "生涯首次入选 HLTV Top 20，凭借双届 Major 均获 EVP 与高强度主点发挥跃居第 14。",
+        "bold_prediction": "mazay",
+        "article_url": "https://www.hltv.org/news/46328/top-20-players-of-2026-heavygod-14",
+        "predicted_rank": 10,
+        "rank_diff": -4,
+        "mvp": 0,
+        "evp": 3,
+        "rating_estimate": 1.1552,
+        "hybrid_score": 8.3552
+      },
+      {
+        "rank": 15,
+        "player_id": "niko",
+        "name": "NiKo",
+        "team": "Falcons",
+        "reveal_date": "2026-12-28",
+        "hltv_rating_note": "1.11",
+        "awards_note": "1 MVP / 2 EVP（IEM 科隆 Major 冠军）",
+        "highlight_zh": "连续第 11 年入选年度 Top 20 刷新历史纪录，并在 IEM 科隆 Major 圆梦生涯首座 Major 冠军。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/news/46326/top-20-players-of-2026-niko-15",
+        "predicted_rank": 18,
+        "rank_diff": 3,
+        "mvp": 1,
+        "evp": 2,
+        "rating_estimate": 1.1167,
+        "hybrid_score": 4.4061
+      },
+      {
+        "rank": 16,
+        "player_id": "wicadia",
+        "name": "Wicadia",
+        "team": "Aurora",
+        "reveal_date": "2026-12-27",
+        "hltv_rating_note": "1.11",
+        "awards_note": "4 EVP",
+        "highlight_zh": "生涯首次入选年度 Top 20，全年斩获 4 座大赛 EVP，是 Aurora 跻身一线强队的核心火力。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46318",
+        "predicted_rank": 20,
+        "rank_diff": 4,
+        "mvp": 0,
+        "evp": 4,
+        "rating_estimate": 1.1099,
+        "hybrid_score": 3.8026
+      },
+      {
+        "rank": 17,
+        "player_id": "latto",
+        "name": "latto",
+        "team": "Legacy",
+        "reveal_date": "2026-12-26",
+        "hltv_rating_note": "1.15",
+        "awards_note": "2 MVP / 2 EVP",
+        "highlight_zh": "生涯首次入选 Top 20，全年收割两座线下赛 MVP 与两座 EVP，效率表现亮眼。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46315",
+        "predicted_rank": 12,
+        "rank_diff": -5,
+        "mvp": 2,
+        "evp": 2,
+        "rating_estimate": 1.1751,
+        "hybrid_score": 5.9186
+      },
+      {
+        "rank": 18,
+        "player_id": "xertion",
+        "name": "xertioN",
+        "team": "MOUZ",
+        "reveal_date": "2026-12-25",
+        "hltv_rating_note": "1.12",
+        "awards_note": "1 MVP / 3 EVP",
+        "highlight_zh": "在承担更多指挥与组织职责的同时保持 1.12 稳定输出，全年收获 1 MVP 与 3 EVP。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46313",
+        "predicted_rank": 16,
+        "rank_diff": -2,
+        "mvp": 1,
+        "evp": 3,
+        "rating_estimate": 1.1317,
+        "hybrid_score": 4.7515
+      },
+      {
+        "rank": 19,
+        "player_id": "yekindar",
+        "name": "YEKINDAR",
+        "team": "FURIA",
+        "reveal_date": "2026-12-24",
+        "hltv_rating_note": "1.08",
+        "awards_note": "1 MVP / 1 EVP（PGL 新加坡 Major 冠军）",
+        "highlight_zh": "随 FURIA 夺得组织首座 Major 冠军（PGL 新加坡 Major），凭关键突破贡献重返年度前 20。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46306",
+        "predicted_rank": 13,
+        "rank_diff": -6,
+        "mvp": 1,
+        "evp": 1,
+        "rating_estimate": 1.0886,
+        "hybrid_score": 5.7124
+      },
+      {
+        "rank": 20,
+        "player_id": "dem0n",
+        "name": "dem0n",
+        "team": "FUT",
+        "reveal_date": "2026-12-23",
+        "hltv_rating_note": "1.09",
+        "awards_note": "2 EVP（电竞世界杯 & PGL 布加勒斯特）",
+        "highlight_zh": "新秀年惊艳爆发并首次入选 HLTV Top 20，在电竞世界杯与 PGL 布加勒斯特两度斩获 EVP。",
+        "bold_prediction": null,
+        "article_url": "https://www.hltv.org/n/46300",
+        "predicted_rank": 37,
+        "rank_diff": 17,
+        "mvp": 0,
+        "evp": 2,
+        "rating_estimate": 1.1153,
+        "hybrid_score": 1.5224
+      }
+    ],
+    "partial_audit": {
+      "revealed_count": 7,
+      "in_model_top20": 6,
+      "in_model_top25": 6,
+      "revealed_mae": 5.86,
+      "note": "仅统计已揭晓 7 席（#20–#14）与封盘模型排名的对照，#1–#13 待揭晓后纳入全量终榜评测。"
+    }
+  }
 }

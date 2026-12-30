@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import concurrent.futures
 import json
+import os
 import re
 import subprocess
 import sys
@@ -28,15 +29,20 @@ RAW_BASE = 'https://raw.githubusercontent.com/ValveSoftware/counter-strike_regio
 REPO_BLOB_BASE = 'https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main'
 
 
-def fetch_github_file(rel_path: str) -> str:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_path = CACHE_DIR / rel_path.replace('/', '__')
+def fetch_github_file(rel_path: str, cache_dir: Path | None = None) -> str:
+    target_cache = cache_dir or CACHE_DIR
+    target_cache.mkdir(parents=True, exist_ok=True)
+    cache_path = target_cache / rel_path.replace('/', '__')
     if cache_path.is_file() and cache_path.stat().st_size > 0:
         return cache_path.read_text(encoding='utf-8')
 
     url = f'{RAW_BASE}/{rel_path}'
+    headers = {'User-Agent': 'SwingAudit-CS2-Sync/1.0'}
+    gh_token = (os.environ.get('GITHUB_TOKEN') or '').strip()
+    if gh_token:
+        headers['Authorization'] = f'Bearer {gh_token}'
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'SwingAudit-CS2-Sync/1.0'})
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             text = resp.read().decode('utf-8')
             cache_path.write_text(text, encoding='utf-8')
@@ -137,23 +143,34 @@ def build_entries(
     return entries
 
 
-def main():
-    snapshot_date = '2026-12-07'
+def sync_vrs(
+    snapshot_date: str = '2026-12-07',
+    folder: str = 'live/2026',
+    prev_rel: str | None = 'live/2026/standings_global_2026_11_02.md',
+) -> dict:
+    date_slug = snapshot_date.replace('-', '_')
+    cache_dir = ROOT / f'data/source-audit/vrs-{snapshot_date[:7]}'
     tables = {
-        'global': ('live/2026/standings_global_2026_12_07.md', 50, None),
-        'europe': ('live/2026/standings_europe_2026_12_07.md', 30, 'Europe'),
-        'americas': ('live/2026/standings_americas_2026_12_07.md', 20, 'Americas'),
-        'asia': ('live/2026/standings_asia_2026_12_07.md', 20, 'Asia'),
+        'global': (f'{folder}/standings_global_{date_slug}.md', 50, None),
+        'europe': (f'{folder}/standings_europe_{date_slug}.md', 30, 'Europe'),
+        'americas': (f'{folder}/standings_americas_{date_slug}.md', 20, 'Americas'),
+        'asia': (f'{folder}/standings_asia_{date_slug}.md', 20, 'Asia'),
     }
-    prev_md = fetch_github_file('live/2026/standings_global_2026_11_02.md')
-    prev_rows = parse_standings_rows(prev_md, 'live/2026', 250)
-    prev_rank_map = {r['team'].casefold(): r['rank'] for r in prev_rows}
+    prev_rank_map: dict[str, int] = {}
+    if prev_rel:
+        try:
+            prev_md = fetch_github_file(prev_rel, cache_dir=cache_dir)
+            prev_folder = prev_rel.rsplit('/', 1)[0]
+            prev_rows = parse_standings_rows(prev_md, prev_folder, 250)
+            prev_rank_map = {r['team'].casefold(): r['rank'] for r in prev_rows}
+        except Exception:
+            prev_rank_map = {}
 
     parsed_tables: dict[str, list[dict]] = {}
     detail_rels: set[str] = set()
     for key, (rel, limit, _) in tables.items():
-        md = fetch_github_file(rel)
-        rows = parse_standings_rows(md, 'live/2026', limit)
+        md = fetch_github_file(rel, cache_dir=cache_dir)
+        rows = parse_standings_rows(md, folder, limit)
         parsed_tables[key] = rows
         for r in rows:
             if r['detail_rel']:
@@ -161,7 +178,7 @@ def main():
 
     detail_texts: dict[str, str] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        future_map = {pool.submit(fetch_github_file, rel): rel for rel in sorted(detail_rels)}
+        future_map = {pool.submit(fetch_github_file, rel, cache_dir): rel for rel in sorted(detail_rels)}
         for fut in concurrent.futures.as_completed(future_map):
             rel = future_map[fut]
             detail_texts[rel] = fut.result()
@@ -176,22 +193,36 @@ def main():
     vrs = integrated.get('valve_vrs', {})
     vrs['snapshot_date'] = snapshot_date
     vrs['official_monthly_snapshot_date'] = snapshot_date
-    vrs['post_major_note'] = (
-        '官方 VRS 仓库最新月度快照为 2026-12-07（发布于 PGL Major Singapore 2026 淘汰赛收官前）；'
-        '2026-12-13 FURIA 3–1 战胜 NAVI 夺得新加坡 Major 冠军（MVP: molodoy），下一次官方月度 VRS 排名将于 2027 年 1 月公布。'
-    )
-    vrs['global_top50_2026'] = global_50
-    vrs['regions_2026'] = {
-        'europe': eu_30,
-        'americas': am_20,
-        'asia': as_20,
-    }
+    snap_year = snapshot_date[:4]
+    if snapshot_date <= '2026-12-07':
+        vrs['post_major_note'] = (
+            '官方 VRS 仓库最新月度快照为 2026-12-07（发布于 PGL Major Singapore 2026 淘汰赛收官前）；'
+            '2026-12-13 FURIA 3–1 战胜 NAVI 夺得新加坡 Major 冠军（MVP: molodoy），下一次官方月度 VRS 排名将于 2027 年 1 月公布。'
+        )
+    else:
+        vrs['post_major_note'] = f'已自动同步 Valve 官方 VRS GitHub 仓库最新快照（{snapshot_date}），已计入 PGL Major Singapore 2026 赛后积分变动。'
+
+    # Keep 2026 historical VRS arrays isolated when syncing 2027+ snapshots
+    if snap_year == '2026':
+        vrs['global_top50_2026'] = global_50
+        vrs['regions_2026'] = {
+            'europe': eu_30,
+            'americas': am_20,
+            'asia': as_20,
+        }
+    else:
+        vrs['latest_global_top50'] = global_50
+        vrs['latest_regions'] = {
+            'europe': eu_30,
+            'americas': am_20,
+            'asia': as_20,
+        }
     by_year = dict(vrs.get('by_year') or {})
-    by_year['2026'] = global_50
+    by_year[snap_year] = global_50
     vrs['by_year'] = by_year
 
     majors_inv = vrs.get('major_invitations_2026') or {}
-    if 'singapore_major' in majors_inv:
+    if 'singapore_major' in majors_inv and snapshot_date <= '2026-12-07':
         majors_inv['singapore_major']['cutoff_date'] = '2026-11-02 官方邀请锁定线（赛事已于 2026-12-13 完赛）'
         majors_inv['singapore_major']['late_october_note'] = (
             '截至 2026-12-07 官方 VRS 榜单：MOUZ（1959 分）、FURIA（1938 分）、Vitality（1863 分）、BETBOOM（1846 分）与 Spirit（1845 分）位列全球前五；'
@@ -208,11 +239,26 @@ def main():
         or row['starting_rank_value'] is None
         or row['h2h_adjustments'] is None
     )
+    summary = {
+        'snapshot_date': snapshot_date,
+        'global': len(global_50),
+        'europe': len(eu_30),
+        'americas': len(am_20),
+        'asia': len(as_20),
+        'details_fetched': len(detail_texts),
+        'missing_factors': missing_factors,
+        'top5': [(r['rank'], r['team'], r['points'], r['region']) for r in global_50[:5]],
+    }
     print(
-        f'SYNCED_VRS_2026_12_07: global={len(global_50)} eu={len(eu_30)} am={len(am_20)} as={len(as_20)} '
-        f'details_fetched={len(detail_texts)} missing_factors={missing_factors}'
+        f"SYNCED_VRS_{date_slug}: global={summary['global']} eu={summary['europe']} am={summary['americas']} as={summary['asia']} "
+        f"details_fetched={summary['details_fetched']} missing_factors={summary['missing_factors']}"
     )
-    print('TOP5:', [(r['rank'], r['team'], r['points'], r['region']) for r in global_50[:5]])
+    print('TOP5:', summary['top5'])
+    return summary
+
+
+def main():
+    sync_vrs('2026-12-07', 'live/2026', 'live/2026/standings_global_2026_11_02.md')
 
 
 if __name__ == '__main__':
