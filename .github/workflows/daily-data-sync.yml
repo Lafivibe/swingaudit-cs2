@@ -64,6 +64,15 @@ jobs:
           CHANGED=$(python -c "import json; d=json.load(open('/tmp/sync_report.json', encoding='utf-8')); print('true' if (d.get('changed') or d.get('rebuild_executed')) else 'false')")
           echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
 
+      - name: Setup Node 24 & build frontend (required by cloud_server tests & ECS package)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Build frontend dist/
+        run: npm ci && npm run build
+
       - name: Run full offline unit test suite (hard quality gate)
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
@@ -82,22 +91,11 @@ jobs:
           git pull --rebase --autostash
           git push
 
-      - name: Setup Node 24 & build frontend (only when ECS deployment is enabled)
-        if: >-
-          (steps.sync.outputs.changed == 'true' || inputs.deploy_ecs == true) &&
-          env.ECS_HOST != '' && env.ECS_SSH_KEY != ''
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-
       - name: Package & hot-update Alibaba Cloud ECS (optional Secrets)
         if: >-
           (steps.sync.outputs.changed == 'true' || inputs.deploy_ecs == true) &&
           env.ECS_HOST != '' && env.ECS_SSH_KEY != ''
         run: |
-          npm ci
-          npm run build
           ARCHIVE=$(python deploy/ecs/package_release.py | python -c "import json,sys; print(json.load(sys.stdin)['archive'])")
           RELEASE=$(basename "$ARCHIVE" .tar.gz)
           SSH_USER="${ECS_USER:-root}"
