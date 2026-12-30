@@ -11,7 +11,12 @@ from agent_policy import read_policy
 from agent_tools import ToolSession
 from site_discovery import search_site_data, question_scope, discovery_role
 
+import lab_provider
 from lab_provider import request_chat, provider_status, MODEL, ProviderNotConfigured, ProviderError
+
+
+def _resolved_model_name() -> str:
+    return MODEL if MODEL != lab_provider.MODEL else lab_provider.active_model()
 from data_store import (
     load_runtime_data,
     load_runtime_role_report,
@@ -494,7 +499,7 @@ def agent(question, year, context=None):
     general_help = _is_general_help_query(question, plan, selected_names)
     trace, rollback_events = [], []
     session = ToolSession(TOOLS, execute_controlled_tool, policy, deadline)
-    repairs = model_requests = http_attempts = peak_context = 0
+    repairs = model_requests = http_attempts = peak_context = tool_nudges = 0
     used_ids = set()
 
     def record(name, args, result):
@@ -551,12 +556,18 @@ def agent(question, year, context=None):
                                 'checks': [{'check_id': 'general_guidance', 'label': '使用指引与功能说明', 'passed': True, 'detail': '通用功能问询，无需调用比赛统计工具。'}],
                                 'small_sample_warnings': [], 'missing_scope_flags': [], 'discrepancy_alerts': [], 'rules_applied': [], 'rollback_events': []
                             },
-                            'model': MODEL, 'source_status': 'third_party_unverified',
+                            'model': _resolved_model_name(), 'source_status': 'third_party_unverified',
                             'runtime': {'model_requests': model_requests, 'http_attempts': http_attempts,
                                         'tool_executions': session.executions, 'cache_hits': session.cache_hits,
                                         'tool_errors': session.errors, 'answer_repairs': repairs,
                                         'peak_context_bytes': peak_context, 'elapsed_seconds': round(time.monotonic() - started, 3)}
                         }
+                if not general_help and _resolved_model_name().lower().startswith('glm') and tool_nudges < 1 and step < policy['max_model_turns'] - 1:
+                    tool_nudges += 1
+                    if not isinstance(history[-1].get('content'), str) or not history[-1]['content'].strip():
+                        history[-1]['content'] = '（尚未调用数据工具）'
+                    history.append({'role': 'user', 'content': '回答数据或事实问题前必须先调用数据检索工具获取真实记录，请不要直接作答，立即调用相应工具查询。'})
+                    continue
                 raise RuntimeError('Model returned no evidence query')
             if not isinstance(text, str) or not text.strip():
                 raise ProviderError('模型未生成完整的文字回答。')
@@ -579,7 +590,7 @@ def agent(question, year, context=None):
                 raise ProviderError('本次回答未通过证据核对，请缩小问题范围后重试。')
             if rollback_events: verification['status'] = 'remediated_after_rollback'
             verification['rollback_events'] = rollback_events
-            return {'answer': text, 'year': str(year), 'tools': trace, 'plan': plan, 'verification': verification, 'model': MODEL,
+            return {'answer': text, 'year': str(year), 'tools': trace, 'plan': plan, 'verification': verification, 'model': _resolved_model_name(),
                     'source_status': 'third_party_unverified',
                     'runtime': {'model_requests': model_requests, 'http_attempts': http_attempts,
                                 'tool_executions': session.executions, 'cache_hits': session.cache_hits,

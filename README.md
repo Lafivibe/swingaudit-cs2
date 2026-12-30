@@ -2,7 +2,7 @@
 
 面向 CS/CS2 职业赛事的**同位置选手对比**、**受控工具调用 AI 问答求证**、**2026 全年 24 站 If 线反事实推演**与 **HLTV 2026 Top 20 官方揭晓追踪**工作台。前端采用 **React / Vite**（暖棉纸出版主题与路由懒加载），后端采用 **Python / SQLite**（分年 Gzip 切片与有界 LRU 懒加载，云端常驻内存低至百兆级）。
 
-> **在线体验**：已配置阿里云 ECS 单端口托管部署（见 [deploy/ecs/README.md](deploy/ecs/README.md)），独立域名与 HTTPS 绑定完成后将在此公开访问地址；本地克隆后可直接运行，浏览全部数据、对比与 If 线推演无需模型密钥。
+> **在线体验**：[**https://cs2.lafivibe.com/**](https://cs2.lafivibe.com/)（阿里云 ECS 原生 `systemd + Nginx` HTTPS 托管，配合 GitHub Actions 每日北京时间 00:30 自动同步开放上游数据并原子热更新，见 [deploy/ecs/README.md](deploy/ecs/README.md)）；本地克隆后亦可直接运行，浏览全部数据、对比与 If 线推演无需模型密钥。
 
 ## 界面预览
 
@@ -63,13 +63,13 @@ npm run dev
 
 ### 可选：配置 AI 问答
 
-复制 `backend/lab.example.json` 为 `backend/lab.local.json`，复制 `backend/credentials.example.py` 为 `backend/credentials.local.py` 并填入自己的 `API_KEY` 与服务 `base_url`（默认模型为 `qwen3.8-27b`，须支持工具调用）；云端部署可通过环境变量 `ROUND_LAB_BASE_URL` / `ROUND_LAB_API_KEY` 注入。所有 `.local.*` 文件均已忽略，请勿将密钥写入代码或 `VITE_*` 变量。
+默认使用**智谱 `glm-4-flash`**（OpenAI 兼容接口 `https://open.bigmodel.cn/api/paas/v4`）：设置环境变量 `ZHIPU_API_KEY`（或 `ROUND_ZHIPU_API_KEY`），或复制 `backend/zhipu.example.json` 为 `backend/zhipu.local.json` 并填入 `api_key`。如需切回实验室 `qwen3.8-27b`，设置 `ROUND_LLM_PROVIDER=lab` 并配置 `ROUND_LAB_BASE_URL` / `ROUND_LAB_API_KEY`（或 `backend/lab.local.json` + `backend/credentials.local.py`）即可。所有 `.local.*` 文件均已忽略，请勿将密钥写入代码或 `VITE_*` 变量。
 
 ## 验证、自动同步与部署
 
 ```sh
 npm run build                                        # 构建前端产物 dist/
-npm test                                             # 运行全部 92 项离线单元测试
+npm test                                             # 运行全部 95 项离线单元测试
 python backend/auto_sync_open_sources.py --check-only --json  # 探测开放上游是否有新数据
 python backend/auto_sync_open_sources.py --rebuild   # 有变动时离线重算全量数据与 12MB 切片
 ```
@@ -89,7 +89,7 @@ python backend/auto_sync_open_sources.py --rebuild   # 有变动时离线重算�
 | `data/source-audit/` | 启动校验与 2026 终局真源（含新加坡 Major EVP 与 HLTV #20–#14 揭晓记录） |
 | `docs/screenshots/` | README 界面实机截图 |
 | `deploy/ecs/`、`Dockerfile`、`app.py` | 云端单端口入口、容器与 `systemd + Nginx` 部署配置 |
-| `tests/` | 92 项离线单元测试（含开放上游自动同步解析与单调合并测试）与可选浏览器 / Agent 回归脚本 |
+| `tests/` | 95 项离线单元测试（含智谱 `glm-4-flash` / 实验室双配置协议与开放上游同步测试）与可选浏览器 / Agent 回归脚本 |
 
 ## 许可与声明
 

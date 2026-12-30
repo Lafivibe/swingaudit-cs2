@@ -176,23 +176,34 @@ class CloudServerTests(unittest.TestCase):
 
 
     def test_env_secret_injection_into_lab_provider(self):
-        old_base = os.environ.get('ROUND_LAB_BASE_URL')
-        old_key = os.environ.get('ROUND_LAB_API_KEY')
+        keys = ('ROUND_LLM_PROVIDER', 'ZHIPU_API_KEY', 'ROUND_ZHIPU_API_KEY', 'ROUND_LAB_BASE_URL', 'ROUND_LAB_API_KEY')
+        saved = {k: os.environ.get(k) for k in keys}
         try:
+            # Default Zhipu GLM-4-Flash injection
+            os.environ.pop('ROUND_LLM_PROVIDER', None)
+            os.environ.pop('ROUND_ZHIPU_API_KEY', None)
+            os.environ['ZHIPU_API_KEY'] = 'test_zhipu_secret_only'
+            cfg_z = cloud_server.lab_provider.read_config()
+            self.assertEqual(cfg_z['provider'], 'zhipu')
+            self.assertEqual(cfg_z['model'], 'glm-4-flash')
+            self.assertEqual(cfg_z['base_url'], 'https://open.bigmodel.cn/api/paas/v4')
+            self.assertEqual(cfg_z['api_key'], 'test_zhipu_secret_only')
+
+            # Explicit Lab Qwen fallback injection
+            os.environ['ROUND_LLM_PROVIDER'] = 'lab'
             os.environ['ROUND_LAB_BASE_URL'] = 'http://198.51.100.10:30938/v1'
             os.environ['ROUND_LAB_API_KEY'] = 'test_secret_token_only'
             cfg = cloud_server.lab_provider.read_config()
+            self.assertEqual(cfg['provider'], 'lab')
+            self.assertEqual(cfg['model'], 'qwen3.8-27b')
             self.assertEqual(cfg['base_url'], 'http://198.51.100.10:30938/v1')
             self.assertEqual(cfg['api_key'], 'test_secret_token_only')
         finally:
-            if old_base is None:
-                os.environ.pop('ROUND_LAB_BASE_URL', None)
-            else:
-                os.environ['ROUND_LAB_BASE_URL'] = old_base
-            if old_key is None:
-                os.environ.pop('ROUND_LAB_API_KEY', None)
-            else:
-                os.environ['ROUND_LAB_API_KEY'] = old_key
+            for k, val in saved.items():
+                if val is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = val
 
     def test_season_events_and_season_replay_http_endpoints(self):
         req_cat = urllib.request.Request(

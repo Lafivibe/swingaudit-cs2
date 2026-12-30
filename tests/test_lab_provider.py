@@ -16,14 +16,85 @@ class LabProviderTests(unittest.TestCase):
         self.source=self.root/'credentials.py'
         self.source.write_text("API_KEY = 'offline-lab-key'\nraise RuntimeError('Do not execute this file')\n",encoding='utf-8')
         self.config=self.root/'lab.json';self.config.write_text(json.dumps({'base_url':'http://127.0.0.1:12345/v1','credential_source':str(self.source)}),encoding='utf-8')
-        self.env=patch.dict(os.environ,{'ROUND_LAB_CONFIG':str(self.config)});self.env.start()
-    def tearDown(self):self.env.stop();self.tmp.cleanup()
+        self.env=patch.dict(os.environ,{
+            'ROUND_LAB_CONFIG':str(self.config),
+            'ROUND_LLM_PROVIDER':'',
+            'ZHIPU_API_KEY':'',
+            'ROUND_ZHIPU_API_KEY':'',
+            'ROUND_ZHIPU_CONFIG':'',
+        })
+        self.default_zhipu=patch.object(lab_provider,'DEFAULT_ZHIPU_CONFIG',self.root/'missing_zhipu.local.json')
+        self.env.start();self.default_zhipu.start()
+    def tearDown(self):self.default_zhipu.stop();self.env.stop();self.tmp.cleanup()
     def test_credentials_parsed_without_execution_or_exposure(self):
         self.assertEqual(lab_provider.read_config()['api_key'],'offline-lab-key')
         status=lab_provider.provider_status();self.assertTrue(status['configured']);self.assertEqual(status['model'],'qwen3.8-27b')
         self.assertNotIn('offline-lab-key',json.dumps(status))
-    def test_active_backend_uses_lab_model(self):
-        self.assertEqual(server.MODEL,'qwen3.8-27b');self.assertEqual(server.request_chat.__module__,'lab_provider')
+    def test_active_backend_defaults_to_zhipu_glm4_flash(self):
+        self.assertEqual(server.MODEL,'glm-4-flash');self.assertEqual(server.request_chat.__module__,'lab_provider')
+        with patch.dict(os.environ, {'ROUND_LAB_CONFIG': '', 'ROUND_LLM_PROVIDER': '', 'ZHIPU_API_KEY': '', 'ROUND_ZHIPU_API_KEY': '', 'ROUND_ZHIPU_CONFIG': ''}):
+            status = lab_provider.provider_status()
+            self.assertFalse(status['configured'])
+            self.assertEqual(status['provider'], 'zhipu')
+            self.assertEqual(status['model'], 'glm-4-flash')
+            self.assertEqual(status['provider_status'], 'missing_api_key')
+
+    def test_zhipu_env_config_and_protocol(self):
+        upstream={'choices':[{'finish_reason':'stop','message':{'role':'assistant','content':'ok'}}]}
+        with patch.dict(os.environ, {'ZHIPU_API_KEY': 'zhipu-secret-test', 'ROUND_ZHIPU_MAX_TOKENS': '8192', 'ROUND_LLM_PROVIDER': ''}):
+            cfg = lab_provider.read_config()
+            self.assertEqual(cfg['provider'], 'zhipu')
+            self.assertEqual(cfg['model'], 'glm-4-flash')
+            self.assertEqual(cfg['base_url'], 'https://open.bigmodel.cn/api/paas/v4')
+            status = lab_provider.provider_status()
+            self.assertTrue(status['configured'])
+            self.assertEqual(status['provider'], 'zhipu')
+            self.assertEqual(status['model'], 'glm-4-flash')
+            self.assertNotIn('zhipu-secret-test', json.dumps(status))
+            with patch('lab_provider.urllib.request.build_opener') as factory:
+                factory.return_value.open.side_effect = [
+                    io.BytesIO(json.dumps(upstream).encode()),
+                    io.BytesIO(json.dumps(upstream).encode()),
+                ]
+                lab_provider.request_chat([{'role':'user','content':'test'}], server.TOOLS, require_tool=True)
+                p1 = json.loads(factory.return_value.open.call_args_list[0].args[0].data)
+                self.assertEqual(p1['model'], 'glm-4-flash')
+                self.assertEqual(p1['tool_choice'], 'auto')
+                self.assertEqual(p1['max_tokens'], 4096)
+                self.assertNotIn('chat_template_kwargs', p1)
+                self.assertIn('tools', p1)
+
+                lab_provider.request_chat([{'role':'user','content':'final'}], server.TOOLS, force_text=True)
+                p2 = json.loads(factory.return_value.open.call_args_list[1].args[0].data)
+                self.assertNotIn('tools', p2)
+                self.assertNotIn('tool_choice', p2)
+                self.assertNotIn('chat_template_kwargs', p2)
+
+    def test_zhipu_local_json_config(self):
+        zcfg = self.root / 'zhipu.local.json'
+        zcfg.write_text(json.dumps({'api_key': 'zhipu-file-key'}), encoding='utf-8')
+        with patch.dict(os.environ, {'ROUND_ZHIPU_CONFIG': str(zcfg), 'ZHIPU_API_KEY': '', 'ROUND_ZHIPU_API_KEY': '', 'ROUND_LLM_PROVIDER': ''}):
+            cfg = lab_provider.read_config()
+            self.assertEqual(cfg['provider'], 'zhipu')
+            self.assertEqual(cfg['api_key'], 'zhipu-file-key')
+            self.assertEqual(cfg['model'], 'glm-4-flash')
+            self.assertEqual(cfg['base_url'], 'https://open.bigmodel.cn/api/paas/v4')
+
+    def test_agent_tool_nudge_recovers_when_model_skips_tool_once(self):
+        call = {'id': 'c1', 'type': 'function', 'function': {'name': 'T1_multi_tier_query', 'arguments': '{"year":"2026","query":"donk","kind":"players"}'}}
+        turns = [{'content': '直接猜一个结论'}, {'tool_calls': [call]}, {'content': '根据收录记录进行比较。'}]
+        with patch.dict(os.environ, {'ZHIPU_API_KEY': 'zhipu-test-key', 'ROUND_LLM_PROVIDER': ''}), patch('server.request_chat', side_effect=turns) as chat, patch('server.execute_controlled_tool', return_value={'results': [{'name': 'donk', 'maps': 30}]}):
+            result = server.agent('donk', '2026')
+            self.assertEqual(len(result['tools']), 1)
+            self.assertEqual(chat.call_count, 3)
+            self.assertEqual(result['model'], 'glm-4-flash')
+            self.assertEqual(result['answer'], '根据收录记录进行比较。')
+
+        # Second consecutive skip must stop nudging and reject with RuntimeError
+        with patch.dict(os.environ, {'ZHIPU_API_KEY': 'zhipu-test-key', 'ROUND_LLM_PROVIDER': ''}), patch('server.request_chat', side_effect=[{'content': None}, {'content': '仍然不查数'}]) as chat2:
+            with self.assertRaisesRegex(RuntimeError, 'no evidence'):
+                server.agent('donk', '2026')
+            self.assertEqual(chat2.call_count, 2)
     def test_protocol_and_reasoning_filter(self):
         upstream={'choices':[{'finish_reason':'stop','message':{'role':'assistant','content':'ok','reasoning_content':'private'}}]}
         with patch('lab_provider.urllib.request.build_opener') as factory:

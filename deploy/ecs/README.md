@@ -1,8 +1,8 @@
 # 阿里云部署
 
-目标：`<YOUR_ECS_IP>`，Ubuntu 22.04，2 核 / 2 GiB。
+目标：阿里云 ECS（Ubuntu 22.04，2 核 / 2 GiB），线上 HTTPS 公开入口：**https://cs2.lafivibe.com/**。
 
-当前采用 Python 独立环境 + systemd + Nginx。Docker 文件作为备用路线保留；本机房实测 Docker 官方仓库连接失败。
+当前采用 Python 独立环境 + systemd + Nginx（含 HTTPS 反向代理）。Docker 文件作为备用路线保留；本机房实测 Docker 官方仓库连接失败。
 
 ## 预览
 
@@ -13,7 +13,7 @@
 - 当前版本：`/opt/round-observatory/current`
 - 版本目录：`/opt/round-observatory/releases/ecs-20261102T153351Z`
 - Python 环境：`/opt/round-observatory/venv`
-- 模型配置：`/etc/round-observatory/app.env`（仅 root 可读，不随代码归档）
+- 模型配置：`/etc/round-observatory/app.env`（仅 root 可读，不随代码归档；默认使用智谱 `glm-4-flash`，填入 `ZHIPU_API_KEY=` 即可启用；如需回切实验室 `qwen3.8-27b`，设置 `ROUND_LLM_PROVIDER=lab` 与 `ROUND_LAB_BASE_URL` / `ROUND_LAB_API_KEY`，见 `deploy/ecs/app.env.example`）
 - 用户研究记录：`/var/lib/round-observatory/visitors`
 - 服务：`round-observatory.service`
 - Nginx 配置：`/etc/nginx/conf.d/round-observatory.conf`
@@ -40,8 +40,8 @@ curl -fsS http://127.0.0.1:8080/api/health
 2. 全量通过离线单元测试后自动提交更新后的 `data/runtime/` 切片。
 3. 如需自动推送到阿里云 ECS，在 GitHub 仓库 `Settings -> Secrets and variables -> Actions` 配置 `ECS_HOST`、`ECS_SSH_KEY`（可选 `ECS_USER` 默认 `root`、`ECS_PORT` 默认 `22`），工作流将自动打包 ~12 MB 发布包并执行 `deploy/ecs/hot_update_native.sh` 原子切换 `/opt/round-observatory/current` 与健康检查回滚；未配置 Secrets 时自动跳过云端步骤不报错。
 
-## 公开上线尚需完成
+## 公开上线与自动同步状态
 
-选择并注册域名、完成适用的备案流程，然后配置 DNS、Nginx 域名入口、HTTPS 证书与自动续期，并配置安全组。当前未购买域名、未提交备案、未签发证书，也未把应用端口开放给公网。
+已完成域名绑定（`https://cs2.lafivibe.com/`）、Nginx HTTPS 反向代理及 GitHub Actions Secrets（`ECS_HOST` / `ECS_USER` / `ECS_PORT` / `ECS_KNOWN_HOSTS` / `ECS_SSH_KEY`）配置，每日北京时间 `00:30` 自动执行开放上游数据同步、单测门禁与 ECS 原子热更新。
 
 官方参考：[阿里云建站说明](https://www.alibabacloud.com/help/en/ecs/user-guide/build-a-website/)、[Docker Ubuntu 安装说明](https://docs.docker.com/engine/install/ubuntu/)。

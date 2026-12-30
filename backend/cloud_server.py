@@ -1,9 +1,8 @@
 """Single-port production server entrypoint (0.0.0.0:7860).
 
-Serves compiled static frontend (dist/) and all /api/* routes from a single port,
-keeping backend/server.py and backend/lab_provider.py untouched.
+Serves compiled static frontend (dist/) and all /api/* routes from a single port.
 Features:
-- Environment variable / Secret injection (ROUND_LAB_BASE_URL, ROUND_LAB_API_KEY)
+- Environment variable / Secret injection (ZHIPU_API_KEY / ROUND_ZHIPU_* default; optional ROUND_LLM_PROVIDER=lab + ROUND_LAB_*)
 - Pre-computed Gzip compression for large read-only JSON endpoints (/api/bootstrap ~87MB -> ~8MB)
 - Per-visitor isolated SQLite research records
 - Same-origin POST handling and concurrency guard for /api/agent
@@ -44,32 +43,6 @@ if _comp_orig is not None:
         _comp_path.write_bytes(_comp_orig)
     except OSError:
         pass
-
-_orig_read_config = lab_provider.read_config
-
-
-def _cloud_read_config():
-    env_base = (os.environ.get('ROUND_LAB_BASE_URL') or '').strip()
-    env_key = (os.environ.get('ROUND_LAB_API_KEY') or '').strip()
-    if env_base and env_key:
-        try:
-            timeout = float(os.environ.get('ROUND_LAB_TIMEOUT_SECONDS', '60'))
-        except ValueError:
-            timeout = 60.0
-        try:
-            max_tokens = int(os.environ.get('ROUND_LAB_MAX_TOKENS', '8192'))
-        except ValueError:
-            max_tokens = 8192
-        return {
-            'base_url': env_base,
-            'api_key': env_key,
-            'timeout_seconds': timeout,
-            'max_tokens': max_tokens,
-        }
-    return _orig_read_config()
-
-
-lab_provider.read_config = _cloud_read_config
 
 VISITOR_SESSION = contextvars.ContextVar('visitor_session', default='public_visitor')
 
